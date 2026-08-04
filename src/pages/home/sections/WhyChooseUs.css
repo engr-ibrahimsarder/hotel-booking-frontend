@@ -1,0 +1,350 @@
+.why-choose-us-section {
+  padding: 60px 0;
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.wcu-watermark {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.04);
+  z-index: 0;
+  white-space: nowrap;
+  letter-spacing: 10px;
+  pointer-events: none;
+}
+
+.wcu-header-container {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 4rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Ornament styling copied for independence */
+.facilities-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 1rem;
+}
+
+.ornament-line {
+  width: 40px;
+  height: 1px;
+  background-color: #d89b65;
+}
+
+.ornament-icon {
+  color: #d89b65;
+  font-size: 1.2rem;
+}
+
+.wcu-eyebrow {
+  color: #d89b65;
+  font-size: 0.9rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.wcu-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 3rem;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.wcu-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Left Column - Images */
+.wcu-images-column {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.5rem;
+  position: relative;
+}
+
+.wcu-image-left, .wcu-image-right {
+  position: relative;
+}
+
+.wcu-image-left {
+  margin-bottom: 2rem;
+}
+
+.wcu-image-right {
+  margin-top: 4rem;
+}
+
+.wcu-image-left img, .wcu-image-right img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wcu-image-left img {
+  aspect-ratio: 4/5;
+}
+
+.wcu-image-right img {
+  aspect-ratio: 3/5;
+}
+
+/* Floating Reviews Box */
+.wcu-reviews-card {
+  position: absolute;
+  bottom: -20px;
+  right: -30px;
+  background-color: #245852;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 10;
+}
+
+.wcu-avatars {
+  display: flex;
+  align-items: center;
+}
+
+.wcu-avatars img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #245852;
+  object-fit: cover;
+  margin-left: -12px;
+  background-color: #333;
+}
+
+.wcu-avatars img:first-child {
+  margin-left: 0;
+}
+
+.wcu-avatar-plus {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #d89b65;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin-left: -12px;
+  border: 2px solid #245852;
+  z-index: 1;
+}
+
+.wcu-reviews-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.wcu-stars-count {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.wcu-reviews-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+/* Right Column - Text */
+.wcu-text-column {
+  padding-left: 2rem;
+}
+
+.wcu-description {
+  color: #a0a0a0;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+
+.wcu-stats-divider {
+  width: 100%;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.1);
+  margin: 2rem 0;
+}
+
+.wcu-stats-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wcu-stat-item h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 2.2rem;
+  color: #d89b65 !important;
+  margin-bottom: 0.2rem;
+  display: flex;
+  align-items: center;
+}
+
+.wcu-stat-item h3 span {
+  font-size: 1.5rem;
+  margin-left: 2px;
+}
+
+.wcu-stat-item p {
+  color: #a0a0a0;
+  font-size: 0.9rem;
+}
+
+.wcu-stat-divider {
+  width: 1px;
+  height: 50px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.wcu-features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.5rem 0;
+}
+
+.wcu-features-list li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #e0e0e0;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+}
+
+.check-icon-wrapper {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #d89b65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wcu-btn-learn {
+  background-color: #245852;
+  color: #ffffff;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.wcu-btn-learn:hover {
+  background-color: #1a423d;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(36, 88, 82, 0.3);
+}
+
+/* Hover and Animations */
+.wcu-img-wrapper {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.wcu-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.wcu-image-left:hover .wcu-img-wrapper img, .wcu-image-right:hover .wcu-img-wrapper img {
+  transform: scale(1.08);
+}
+
+@keyframes floatCard {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5); }
+  100% { transform: translateY(0px); }
+}
+
+.wcu-reviews-card {
+  animation: floatCard 5s ease-in-out infinite;
+}
+
+@keyframes watermarkDrift {
+  0% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-52%) translateY(10px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+.wcu-watermark {
+  animation: watermarkDrift 15s ease-in-out infinite;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .wcu-content-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  
+  .wcu-text-column {
+    padding-left: 0;
+  }
+  
+  .wcu-reviews-card {
+    right: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .wcu-title {
+    font-size: 2.2rem;
+  }
+  
+  .wcu-watermark {
+    font-size: 4rem;
+    top: 30px;
+  }
+  
+  .wcu-stats-grid {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  
+  .wcu-stat-divider {
+    display: none;
+  }
+}

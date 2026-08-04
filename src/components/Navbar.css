@@ -1,0 +1,289 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: rgba(26, 36, 33, 0.95) !important; /* Luxury deep emerald background matching hotel layout */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(216, 155, 101, 0.35); /* Subtle gold border matching layout theme */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff !important;
+}
+
+.nav-icon {
+  color: #d89b65 !important; /* Luxury gold matching theme */
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+.notification-text {
+  display: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9) !important;
+  transition: var(--transition);
+  padding: 0.5rem 0;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background-color: #d89b65;
+  transition: width 0.3s ease;
+}
+
+.nav-link:hover {
+  color: #d89b65 !important;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.btn-logout {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+  color: #ef4444; /* Red for logout */
+  transition: var(--transition);
+}
+
+.btn-logout:hover {
+  background-color: rgba(255, 71, 87, 0.1);
+  color: #ff4757;
+}
+
+/* Sign Up Button without Background */
+.btn-signup {
+  background: transparent !important;
+  border: 1px solid #d89b65;
+  color: #ffffff !important;
+  padding: 0.45rem 1.25rem;
+  border-radius: 25px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.btn-signup:hover {
+  background: rgba(216, 155, 101, 0.15) !important;
+  color: #d89b65 !important;
+  border-color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Notification Styles */
+.notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  transition: background-color 0.3s;
+}
+
+.notification-wrapper:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  background-color: #ff4757;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--glass-bg);
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .nav-container {
+    padding: 0 1.25rem;
+    height: 65px;
+    position: relative;
+  }
+
+  .mobile-menu-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(216, 155, 101, 0.4) !important;
+    color: #ffffff !important;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    z-index: 1001;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-menu-btn:hover, .mobile-menu-btn:focus {
+    background: rgba(216, 155, 101, 0.2) !important;
+    outline: none;
+    transform: scale(1.04);
+  }
+
+  .menu-toggle-icon {
+    color: #ffffff !important;
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 65px;
+    left: 0;
+    width: 100%;
+    max-height: calc(100vh - 65px);
+    overflow-y: auto;
+    background: #1e2736 !important;
+    border-bottom: 2px solid #d89b65;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1.25rem;
+    padding: 2rem 1.5rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: translateY(-120%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .nav-links.mobile-active {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-link {
+    font-size: 1.15rem;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    width: 100%;
+    justify-content: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-link:hover {
+    color: #d89b65 !important;
+  }
+
+  .nav-link:last-of-type {
+    border-bottom: none;
+  }
+
+  .notification-wrapper {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+    margin: 0.35rem 0;
+    color: #ffffff !important;
+  }
+
+  .notification-text {
+    display: inline-block;
+    color: #ffffff !important;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .notification-badge {
+    position: static;
+    margin-left: 6px;
+  }
+
+  .btn-logout {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem !important;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 25px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    margin-top: 0.5rem;
+  }
+
+  .btn-signup, .btn.btn-primary {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 0.75rem !important;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 0.35rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-logo {
+    font-size: 1.35rem;
+  }
+  .nav-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .nav-links {
+    padding: 1.5rem 1.25rem;
+  }
+}

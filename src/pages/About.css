@@ -1,0 +1,377 @@
+/* ====================================
+   About Page - Unique Editorial Luxury Style
+   ==================================== */
+.about-luxury-page {
+  padding-bottom: 90px;
+  overflow-x: hidden;
+}
+
+/* 1. Hero Showcase Section */
+.about-hero-showcase {
+  position: relative;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 24px;
+  margin-bottom: 5rem;
+  background: linear-gradient(0deg, rgba(17, 24, 39, 0.88) 0%, rgba(17, 24, 39, 0.65) 100%),
+              url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  border-bottom: 1px solid rgba(216, 155, 101, 0.25);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.about-hero-inner {
+  max-width: 850px;
+  margin: 0 auto;
+  z-index: 2;
+}
+
+.luxury-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px;
+  background: rgba(216, 155, 101, 0.15);
+  border: 1px solid rgba(216, 155, 101, 0.4);
+  border-radius: 30px;
+  color: #d89b65;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.about-hero-title {
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+  margin-bottom: 1.25rem;
+  font-family: 'Playfair Display', serif, sans-serif;
+  letter-spacing: -0.5px;
+}
+
+.about-hero-sub {
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  color: #e2e8f0;
+  line-height: 1.7;
+  max-width: 720px;
+  margin: 0 auto;
+  font-weight: 300;
+}
+
+/* 2. Editorial Heritage Walk (Dual Column) */
+.heritage-section {
+  margin: 6rem auto;
+  padding: 0 24px;
+}
+
+.heritage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.heritage-text h2 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 1.5rem;
+  line-height: 1.25;
+}
+
+.heritage-text p {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.quote-box {
+  border-left: 3px solid #d89b65;
+  padding: 1.25rem 1.5rem;
+  background: rgba(216, 155, 101, 0.08);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  margin-top: 2rem;
+}
+
+.quote-box p {
+  font-style: italic;
+  color: #ffffff;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem !important;
+}
+
+.quote-author {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #d89b65;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.heritage-visuals {
+  position: relative;
+}
+
+.main-heritage-img {
+  width: 100%;
+  height: 480px;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.badge-floating {
+  position: absolute;
+  bottom: -25px;
+  left: -25px;
+  background: #1e2736;
+  border: 1px solid rgba(216, 155, 101, 0.4);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  max-width: 260px;
+}
+
+.badge-floating h4 {
+  color: #d89b65;
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.badge-floating p {
+  color: #ffffff;
+  font-size: 0.9rem;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* 3. Interactive Timeline Section */
+.timeline-section {
+  background: #1e2736;
+  padding: 6rem 24px;
+  margin: 6rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.section-title-center {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 4rem auto;
+}
+
+.section-title-center h2 {
+  font-size: 2.3rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 0.5rem;
+}
+
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 2rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  transition: all 0.4s ease;
+}
+
+.timeline-item:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #d89b65;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+}
+
+.timeline-year {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #d89b65;
+  margin-bottom: 0.75rem;
+  font-family: 'Playfair Display', serif;
+}
+
+.timeline-item h4 {
+  font-size: 1.2rem;
+  color: #ffffff;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.timeline-item p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* 4. Leadership Team Cards */
+.team-section {
+  margin: 6rem auto;
+  padding: 0 24px;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+}
+
+.team-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #1e2736;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.4s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.team-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+  border-color: #d89b65;
+}
+
+.team-img-wrapper {
+  height: 340px;
+  overflow: hidden;
+  position: relative;
+}
+
+.team-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.team-card:hover .team-img-wrapper img {
+  transform: scale(1.06);
+}
+
+.team-info {
+  padding: 2rem;
+  text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.team-info h4 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.25rem;
+}
+
+.team-role {
+  color: #d89b65;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+}
+
+.team-info p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* 5. Sustainability & Eco-Pledge */
+.eco-pledge-section {
+  margin: 6rem auto;
+  padding: 0 24px;
+}
+
+.eco-pledge-box {
+  background: #1e2736;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(216, 155, 101, 0.25);
+  padding: 4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+
+.eco-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.eco-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.eco-icon {
+  color: #d89b65;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.eco-item h4 {
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.eco-item p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 1024px) {
+  .timeline-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .heritage-grid, .eco-pledge-box {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .timeline-grid, .team-grid {
+    grid-template-columns: 1fr;
+  }
+  .about-hero-showcase {
+    min-height: 420px;
+    padding: 60px 20px;
+  }
+  .badge-floating {
+    position: static;
+    margin-top: 1.5rem;
+    max-width: 100%;
+  }
+}
