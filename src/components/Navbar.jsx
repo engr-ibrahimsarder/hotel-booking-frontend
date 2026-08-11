@@ -98,7 +98,11 @@ const Navbar = () => {
               </div>
               {role === 'admin' ? (
                 <Link to="/admin" className="nav-link" onClick={closeMenu} style={{ fontWeight: 600 }}>
-                  {userName || 'Dashboard'}
+                  {userName || 'Admin Dashboard'}
+                </Link>
+              ) : role === 'hotel_owner' ? (
+                <Link to="/owner-dashboard" className="nav-link" onClick={closeMenu} style={{ fontWeight: 600 }}>
+                  {userName || 'Owner Dashboard'}
                 </Link>
               ) : (
                 <Link to="/dashboard" className="nav-link" onClick={closeMenu} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>

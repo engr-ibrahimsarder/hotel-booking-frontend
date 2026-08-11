@@ -1,196 +1,131 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Award, Leaf, Globe, Users, Compass, CheckCircle2 } from 'lucide-react';
+import { Shield, Star, Globe, Clock, Award, Users } from 'lucide-react';
+import hotelHero from '../assets/hotel_hero.png';
+import hotelStory from '../assets/hotel_story.png';
+import hotelCta from '../assets/hotel_cta.png';
 import './About.css';
 
 const About = () => {
-  const timelineData = [
-    {
-      year: "2008",
-      title: "The Visionary Inception",
-      desc: "Inaugurated our premier seaside retreat in Cox's Bazar with 24 bespoke suites overlooking the uninterrupted ocean waves."
-    },
-    {
-      year: "2014",
-      title: "Eco-Luxury Accreditation",
-      desc: "Awarded international five-star environmental honors for implementing 100% solar heating and organic water filtration."
-    },
-    {
-      year: "2019",
-      title: "Global Hospitality Award",
-      desc: "Recognized among Asia's top luxury coastal resorts, renowned for exclusive private spas and world-class culinary excellence."
-    },
-    {
-      year: "2024 & Beyond",
-      title: "Seaview Villa Sanctuary",
-      desc: "Expanded to 80+ luxury private villas featuring cantilevered infinity pools, personal butler service, and private yacht charters."
-    }
-  ];
+    // Scroll to top on mount
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
-  const teamMembers = [
-    {
-      name: "Elena Rostova",
-      role: "Vice President of Guest Experience",
-      bio: "With over two decades managing European palace hotels, Elena curates every VIP stay with warmth and aristocratic grace.",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-    },
-    {
-      name: "Chef Marco Bellini",
-      role: "Master Culinary Director",
-      bio: "Michelin-trained artisan blending authentic coastal seafood with gourmet Mediterranean artistry across our signature dining rooms.",
-      image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-    },
-    {
-      name: "Tariq Rahman",
-      role: "Head of Sustainable Architecture",
-      bio: "Pioneering eco-friendly tropical resort structures that blend effortlessly with natural cliffs, lush forests, and shoreline contours.",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-    }
-  ];
-
-  const ecoPledges = [
-    {
-      title: "100% Renewable Solar Heating",
-      desc: "All villa swimming pools and thermal spa baths are sustainably warmed by state-of-the-art hidden solar arrays."
-    },
-    {
-      title: "Marine & Coral Reef Protection",
-      desc: "We sponsor local coastal preservation programs and maintain a strictly zero-single-use-plastic policy across the resort."
-    },
-    {
-      title: "Farm-to-Table Organic Harvest",
-      desc: "Our kitchens procure 85% of produce from indigenous organic valley farmers and sustainable local deep-sea fishermen."
-    },
-    {
-      title: "Support for Local Artisans",
-      desc: "Every suite is decorated with handwoven silk drapery and carved teakwood furniture crafted by talented traditional heritage artisans."
-    }
-  ];
-
-  return (
-    <div className="about-luxury-page">
-      {/* 1. Hero Showcase */}
-      <section className="about-hero-showcase">
-        <div className="about-hero-inner">
-          <div className="luxury-tag">
-            <Sparkles size={16} /> Heritage & Excellence
-          </div>
-          <h1 className="about-hero-title">Where Untouched Nature Meets Architectural Opulence</h1>
-          <p className="about-hero-sub">
-            Founded in 2008, Luxora was envisioned not simply as a resort, but as a sanctuary of timeless elegance, tailored privacy, and harmonious environmental stewardship.
-          </p>
-        </div>
-      </section>
-
-      {/* 2. Editorial Heritage Walk */}
-      <section className="heritage-section container">
-        <div className="heritage-grid">
-          <div className="heritage-text">
-            <h2>A Symphony of Comfort on the Edge of the Horizon</h2>
-            <p>
-              Perched along pristine golden sands and vibrant ocean vistas, Luxora Hotels & Resorts redefines tropical hospitality. Each architectural curve and botanical courtyard has been thoughtfully engineered to invite soothing sea breezes and glorious sunset glow.
-            </p>
-            <p>
-              Whether seeking solitary serenity, romantic celebration, or multi-generational family bonding, our dedicated concierge ensures every passing hour feels like a cherished dream.
-            </p>
-            <div className="quote-box">
-              <p>"True luxury lies not merely in crystal chandeliers, but in intuitive empathy, unruffled tranquility, and authentic warmth."</p>
-              <span className="quote-author">&mdash; Jenny Alexander, Founder & Proprietor</span>
-            </div>
-          </div>
-          <div className="heritage-visuals">
-            <img 
-              src="https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=900&q=80" 
-              alt="Luxora Infinity Pool" 
-              className="main-heritage-img"
-            />
-            <div className="badge-floating">
-              <h4>99.4%</h4>
-              <p>Verified Guest Satisfaction & Repeat Stay Rating</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Interactive Timeline Section */}
-      <section className="timeline-section">
-        <div className="section-title-center">
-          <div className="luxury-tag">
-            <Compass size={16} /> Our Milestones
-          </div>
-          <h2>A Legacy Built Over Two Decades</h2>
-          <p style={{ color: 'var(--text-muted)', marginTop: '10px' }}>
-            Explore how a boutique shoreline haven evolved into one of South Asia's most acclaimed luxury hotel brand destinations.
-          </p>
-        </div>
-        <div className="timeline-grid">
-          {timelineData.map((item, index) => (
-            <div key={index} className="timeline-item">
-              <div className="timeline-year">{item.year}</div>
-              <h4>{item.title}</h4>
-              <p>{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Leadership Team */}
-      <section className="team-section container">
-        <div className="section-title-center">
-          <div className="luxury-tag">
-            <Users size={16} /> Artisans of Comfort
-          </div>
-          <h2>Meet the Curators of Your Stay</h2>
-          <p style={{ color: 'var(--text-muted)', marginTop: '10px' }}>
-            Behind every immaculate room and gastronomic masterpiece is our team of dedicated global hospitality masters.
-          </p>
-        </div>
-        <div className="team-grid">
-          {teamMembers.map((member, idx) => (
-            <div key={idx} className="team-card">
-              <div className="team-img-wrapper">
-                <img src={member.image} alt={member.name} />
-              </div>
-              <div className="team-info">
-                <h4>{member.name}</h4>
-                <div className="team-role">{member.role}</div>
-                <p>{member.bio}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Sustainability & Eco-Pledge */}
-      <section className="eco-pledge-section container">
-        <div className="eco-pledge-box">
-          <div className="eco-text">
-            <div className="luxury-tag">
-              <Leaf size={16} /> Conscious Luxury
-            </div>
-            <h2 style={{ fontSize: '2.3rem', color: '#fff', margin: '1rem 0' }}>Our Commitment to the Earth & Community</h2>
-            <p style={{ color: 'var(--text-muted)', lineHeight: '1.7', marginBottom: '2rem' }}>
-              We believe that premier hospitality must protect and nourish the surrounding environment. Our green operations guarantee that future generations will experience these tranquil shores in unblemished grandeur.
-            </p>
-            <Link to="/contact" className="btn btn-primary" style={{ backgroundColor: '#d89b65', padding: '0.9rem 2.2rem', fontWeight: '700' }}>
-              Inquire About Eco-Stays
-            </Link>
-          </div>
-          <div className="eco-list">
-            {ecoPledges.map((pledge, idx) => (
-              <div key={idx} className="eco-item">
-                <CheckCircle2 size={24} className="eco-icon" />
-                <div>
-                  <h4>{pledge.title}</h4>
-                  <p>{pledge.desc}</p>
+    return (
+        <div className="about-page">
+            {/* Hero Section */}
+            <section className="about-hero" style={{ backgroundImage: `url(${hotelHero})` }}>
+                <div className="about-hero-overlay"></div>
+                <div className="container about-hero-content fade-in-up">
+                    <span className="badge-premium">Discover Luxora</span>
+                    <h1 className="text-gradient">Redefining Luxury Travel</h1>
+                    <p>Experience the world's most extraordinary destinations with unparalleled comfort and seamless booking.</p>
                 </div>
-              </div>
-            ))}
-          </div>
+            </section>
+
+            {/* Our Story Section */}
+            <section className="about-story section container">
+                <div className="story-grid">
+                    <div className="story-text slide-in-left">
+                        <h2>Our Story</h2>
+                        <div className="accent-line"></div>
+                        <p>
+                            Founded in 2026, <strong>Luxora</strong> was born from a simple yet ambitious vision: 
+                            to make luxury travel accessible, transparent, and effortlessly enjoyable. 
+                            We realized that finding the perfect stay shouldn't be a chore, but the beginning of an unforgettable journey.
+                        </p>
+                        <p>
+                            Today, we connect thousands of travelers with premium hotels, resorts, and exclusive properties worldwide. 
+                            Our platform is built on trust, innovation, and an unwavering commitment to hospitality excellence.
+                        </p>
+                        <div className="stats-row mt-4">
+                            <div className="stat-item">
+                                <h3>500+</h3>
+                                <span>Premium Hotels</span>
+                            </div>
+                            <div className="stat-item">
+                                <h3>50K+</h3>
+                                <span>Happy Guests</span>
+                            </div>
+                            <div className="stat-item">
+                                <h3>120</h3>
+                                <span>Countries</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="story-image slide-in-right">
+                        <div className="image-wrapper">
+                            <img src={hotelStory} alt="Luxury Hotel Lobby" />
+                            <div className="floating-card glass-panel-inner">
+                                <Star size={24} className="text-warning" />
+                                <div>
+                                    <h4>4.9/5</h4>
+                                    <span>Average Rating</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Core Values Section */}
+            <section className="about-values section">
+                <div className="container">
+                    <div className="section-header text-center fade-in-up">
+                        <h2>Our Core Values</h2>
+                        <p>The principles that guide everything we do at Luxora.</p>
+                    </div>
+                    <div className="values-grid">
+                        <div className="value-card glass-panel hover-lift">
+                            <div className="icon-box"><Shield size={28} /></div>
+                            <h3>Trust & Security</h3>
+                            <p>Your data and payments are protected by enterprise-grade security. We only partner with verified, high-quality properties.</p>
+                        </div>
+                        <div className="value-card glass-panel hover-lift">
+                            <div className="icon-box"><Globe size={28} /></div>
+                            <h3>Global Reach</h3>
+                            <p>From bustling city centers to remote tropical islands, our curated selection of properties spans across the globe.</p>
+                        </div>
+                        <div className="value-card glass-panel hover-lift">
+                            <div className="icon-box"><Star size={28} /></div>
+                            <h3>Uncompromised Quality</h3>
+                            <p>We handpick every hotel on our platform to ensure it meets our strict standards for luxury, cleanliness, and service.</p>
+                        </div>
+                        <div className="value-card glass-panel hover-lift">
+                            <div className="icon-box"><Clock size={28} /></div>
+                            <h3>24/7 Support</h3>
+                            <p>Travel doesn't sleep, and neither do we. Our dedicated concierge team is available around the clock to assist you.</p>
+                        </div>
+                        <div className="value-card glass-panel hover-lift">
+                            <div className="icon-box"><Award size={28} /></div>
+                            <h3>Best Price Guarantee</h3>
+                            <p>We negotiate directly with property owners to bring you exclusive rates and unparalleled value for your money.</p>
+                        </div>
+                        <div className="value-card glass-panel hover-lift">
+                            <div className="icon-box"><Users size={28} /></div>
+                            <h3>Community First</h3>
+                            <p>We believe in sustainable tourism that benefits local communities and respects the environments we operate in.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* CTA Section */}
+            <section className="about-cta">
+                <div className="container">
+                    <div className="cta-content glass-panel text-center" style={{ backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.6)), url(${hotelCta})` }}>
+                        <h2>Ready for your next adventure?</h2>
+                        <p>Join thousands of satisfied travelers and book your dream stay today.</p>
+                        <div className="cta-actions mt-4">
+                            <Link to="/hotels" className="btn btn-primary btn-lg">Explore Hotels</Link>
+                            <Link to="/register" className="btn btn-outline btn-lg ml-3">Create Account</Link>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
-      </section>
-    </div>
-  );
+    );
 };
 
 export default About;

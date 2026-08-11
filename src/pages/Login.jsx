@@ -28,7 +28,7 @@ const Login = () => {
         localStorage.setItem('user_id', res.data.user.id || 1);
         localStorage.setItem('user_info', JSON.stringify(res.data.user));
       }
-      const defaultUrl = userRole === 'admin' ? '/admin' : '/dashboard';
+      const defaultUrl = userRole === 'admin' ? '/admin' : (userRole === 'hotel_owner' ? '/owner-dashboard' : '/dashboard');
       const redirectUrl = localStorage.getItem('redirectAfterLogin') || defaultUrl;
       localStorage.removeItem('redirectAfterLogin');
       toast.success('✨ Login successful! Welcome back.');

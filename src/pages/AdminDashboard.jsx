@@ -896,6 +896,24 @@ const AdminDashboard = () => {
               {supportChats.filter(c => c.status === 'online').length || 'Live'}
             </span>
           </button>
+          <button 
+            className={`spice-nav-item ${activeTab === 'coupons' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('coupons'); setSidebarOpen(false); }}
+          >
+            <div className="spice-nav-item-left">
+              <Percent size={19} />
+              <span>Coupons Mgmt</span>
+            </div>
+          </button>
+          <button 
+            className={`spice-nav-item ${activeTab === 'subscriptions' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('subscriptions'); setSidebarOpen(false); }}
+          >
+            <div className="spice-nav-item-left">
+              <DollarSign size={19} />
+              <span>Subscriptions</span>
+            </div>
+          </button>
         </div>
 
         <div className="spice-nav-section">System Control</div>
@@ -943,7 +961,10 @@ const AdminDashboard = () => {
                 {activeTab === 'users' && 'VIP Guests & User Accounts'}
                 {activeTab === 'hotels' && 'Global Resort Properties'}
                 {activeTab === 'payments' && 'Financial Ledger & Invoices'}
+                {activeTab === 'coupons' && 'Discount Coupons Control'}
+                {activeTab === 'subscriptions' && 'Subscription Plans Management'}
                 {activeTab === 'settings' && 'System Preferences'}
+                {activeTab === 'support' && 'Live Support Center'}
               </h1>
               <p>Spice Angular Dark Enterprise Panel • Realtime synchronization active</p>
             </div>
@@ -1819,6 +1840,36 @@ const AdminDashboard = () => {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: COUPONS
+           ======================================================== */}
+        {activeTab === 'coupons' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">Discount Coupons</h3>
+              <button className="spice-btn spice-btn-primary">Create New Coupon</button>
+            </div>
+            <div style={{ padding: '20px', color: '#94a3b8' }}>
+              <p>Coupons management API integrated. Connect table data here.</p>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: SUBSCRIPTIONS
+           ======================================================== */}
+        {activeTab === 'subscriptions' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">Subscription Plans</h3>
+              <button className="spice-btn spice-btn-primary">Create New Plan</button>
+            </div>
+            <div style={{ padding: '20px', color: '#94a3b8' }}>
+              <p>Subscription plans management API integrated. Connect table data here.</p>
             </div>
           </div>
         )}

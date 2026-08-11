@@ -24,6 +24,7 @@ export const deleteUser = (id) => API.delete(`/users/${id}`);
 
 // Hotel API endpoints
 export const fetchHotels = () => API.get('/hotels');
+export const fetchHotelsByOwner = (ownerId) => API.get(`/hotels/owner/${ownerId}`);
 export const fetchHotelDetails = (id) => API.get(`/hotels/${id}`);
 export const createHotel = (hotelData) => API.post('/hotels', hotelData);
 export const updateHotel = (id, hotelData) => API.put(`/hotels/${id}`, hotelData);
@@ -61,5 +62,44 @@ export const fetchReviews = () => API.get('/reviews');
 export const fetchReviewById = (id) => API.get(`/reviews/${id}`);
 export const updateReview = (id, reviewData) => API.put(`/reviews/${id}`, reviewData);
 export const deleteReview = (id) => API.delete(`/reviews/${id}`);
+
+// Subscription API endpoints
+export const fetchSubscriptions = () => API.get('/subscriptions');
+export const fetchSubscriptionById = (id) => API.get(`/subscriptions/${id}`);
+export const createSubscription = (data) => API.post('/subscriptions', data);
+export const updateSubscription = (id, data) => API.put(`/subscriptions/${id}`, data);
+export const deleteSubscription = (id) => API.delete(`/subscriptions/${id}`);
+
+// Staff API endpoints
+export const addStaff = (data) => API.post('/staff', data);
+export const fetchStaffByHotel = (hotelId) => API.get(`/staff/hotel/${hotelId}`);
+export const removeStaff = (id) => API.delete(`/staff/${id}`);
+
+// Seasonal Pricing API endpoints
+export const createPricing = (data) => API.post('/seasonal-pricing', data);
+export const fetchPricingByHotel = (hotelId) => API.get(`/seasonal-pricing/hotel/${hotelId}`);
+export const fetchActivePricing = (hotelId, roomType, date) => API.get(`/seasonal-pricing/active?hotelId=${hotelId}&roomType=${roomType}&date=${date}`);
+export const updatePricing = (id, data) => API.put(`/seasonal-pricing/${id}`, data);
+export const deletePricing = (id) => API.delete(`/seasonal-pricing/${id}`);
+
+// Media Gallery API endpoints
+export const uploadMedia = (formData) => API.post('/media/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const fetchHotelMedia = (hotelId) => API.get(`/media/hotel/${hotelId}`);
+export const fetchRoomMedia = (roomId) => API.get(`/media/room/${roomId}`);
+export const deleteMedia = (id) => API.delete(`/media/${id}`);
+
+// Coupon API endpoints
+export const fetchCoupons = () => API.get('/coupons');
+export const fetchCouponsByHotel = (hotelId) => API.get(`/coupons/hotel/${hotelId}`);
+export const createCoupon = (data) => API.post('/coupons', data);
+export const validateCoupon = (data) => API.post('/coupons/validate', data);
+export const updateCoupon = (id, data) => API.put(`/coupons/${id}`, data);
+export const deleteCoupon = (id) => API.delete(`/coupons/${id}`);
+
+// Notification API endpoints
+export const fetchUserNotifications = (userId) => API.get(`/notifications/user/${userId}`);
+export const fetchUnreadCount = (userId) => API.get(`/notifications/user/${userId}/unread`);
+export const markNotificationAsRead = (id) => API.put(`/notifications/${id}/read`);
+export const markAllNotificationsAsRead = (userId) => API.put(`/notifications/user/${userId}/read-all`);
 
 export default API;

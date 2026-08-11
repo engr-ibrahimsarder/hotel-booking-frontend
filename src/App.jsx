@@ -14,6 +14,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/userDashboard/UserDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import OwnerDashboard from './pages/ownerDashboard/OwnerDashboard';
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/user-dashboard" element={<Dashboard />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/owner-dashboard" element={<OwnerDashboard />} />
           </Routes>
         </main>
         <Footer />

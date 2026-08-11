@@ -118,13 +118,15 @@ button {
 }
 
 /* Universal Standardized Heading Font Sizes */
-.hero-title {
-  font-size: 42px !important;
-}
-
+.hero-title,
+.page-header h1,
+.hotel-details-header h1,
+.about-hero-content h1,
+.contact-header h1,
 .section-title-row h2, 
 .section-header-centered h2,
 .section-header .title,
+.section-header h2,
 .rooms-title,
 .facilities-title,
 .wcu-title,
@@ -134,19 +136,22 @@ button {
 .testi-title,
 .faq-title,
 .cta-box h2,
-.page-header h1,
-.hotel-details-header h1 {
-  font-size: 32px !important;
+.cta-content h2,
+.story-text h2 {
+  font-size: 42px !important;
+  line-height: 1.2 !important;
 }
 
 @media (max-width: 768px) {
-  .hero-title {
-    font-size: 22px !important;
-  }
-
+  .hero-title,
+  .page-header h1,
+  .hotel-details-header h1,
+  .about-hero-content h1,
+  .contact-header h1,
   .section-title-row h2, 
   .section-header-centered h2,
   .section-header .title,
+  .section-header h2,
   .rooms-title,
   .facilities-title,
   .wcu-title,
@@ -156,8 +161,8 @@ button {
   .testi-title,
   .faq-title,
   .cta-box h2,
-  .page-header h1,
-  .hotel-details-header h1 {
-    font-size: 20px !important;
+  .cta-content h2,
+  .story-text h2 {
+    font-size: 32px !important;
   }
 }
