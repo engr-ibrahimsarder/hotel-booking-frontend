@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create an Axios instance
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000/api', // Adjust base URL via VITE_API_URL env var or fallback to 127.0.0.1
+  baseURL: import.meta.env.VITE_API_URL || 'https://hotel-booking-backend-nu-one.vercel.app/api', // Adjust base URL via VITE_API_URL env var or fallback
 });
 
 // Interceptor to add authorization token if available

@@ -194,7 +194,7 @@ const OwnerDashboard = () => {
                             <div className="media-grid mt-4">
                                 {media.map(m => (
                                     <div key={m.id} className="media-card">
-                                        <img src={`http://localhost:5000${m.image_url}`} alt="Hotel" />
+                                        <img src={`https://hotel-booking-backend-nu-one.vercel.app${m.image_url}`} alt="Hotel" />
                                         <button className="delete-media-btn"><Trash2 size={16} /></button>
                                     </div>
                                 ))}
