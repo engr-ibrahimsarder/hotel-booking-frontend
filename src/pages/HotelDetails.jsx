@@ -9,7 +9,7 @@ import {
   useProcessPaymentMutation 
 } from '../services/apiSlice';
 import axios from 'axios';
-import { MapPin, Star, Wifi, Coffee, Car, Wind, BedDouble, Users, Maximize } from 'lucide-react';
+import { MapPin, Star, Wifi, Coffee, Car, Wind, BedDouble, Users, Maximize, ShieldCheck } from 'lucide-react';
 import './HotelDetails.css';
 
 const roomFallbackImages = [
@@ -23,7 +23,7 @@ const HotelDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { data: hotelRes, isLoading: loadingHotel, error: hotelErr } = useFetchHotelDetailsQuery(id);
+  const { data: hotelRes, isLoading: loadingHotel } = useFetchHotelDetailsQuery(id);
   const { data: roomsRes, isLoading: loadingRooms } = useFetchRoomsQuery(id);
   const { data: bookingsRes } = useFetchHotelBookingsQuery(id, { skip: !id });
 
@@ -33,7 +33,7 @@ const HotelDetails = () => {
   // Booking states
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
-  const [selectedRoomType, setSelectedRoomType] = useState(''); // New state
+  const [selectedRoomType, setSelectedRoomType] = useState(''); 
   const [selectedRoom, setSelectedRoom] = useState('');
   const [bookingMessage, setBookingMessage] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('sslcommerz');
@@ -52,14 +52,14 @@ const HotelDetails = () => {
     if (!acc[type]) {
       acc[type] = {
         name: type,
-        description: room.room_type_description || 'Experience comfort and luxury in this beautifully designed suite.',
+        description: room.room_type_description || 'Experience ultimate comfort and luxury in this beautifully designed suite.',
         total: 0,
         available: 0,
         booked: 0,
         floors: new Set(),
         price: room.base_price,
         sampleRoomId: room.id,
-        availableRooms: [] // Collect specific available rooms
+        availableRooms: [] 
       };
     }
     acc[type].total++;
@@ -90,7 +90,7 @@ const HotelDetails = () => {
 
   const handleLoginRedirect = (e) => {
     if (e) e.preventDefault();
-    const msg = 'Please log in first to book a room. Redirecting to login page...';
+    const msg = 'Please log in first to book a room.';
     setBookingMessage(msg);
     toast.info(msg);
     localStorage.setItem('redirectAfterLogin', window.location.pathname + window.location.search);
@@ -103,9 +103,7 @@ const HotelDetails = () => {
         paymentMethod
       }));
     }
-    setTimeout(() => {
-      navigate('/login');
-    }, 1000);
+    setTimeout(() => navigate('/login'), 1000);
   };
 
   const handleBooking = async (e) => {
@@ -122,9 +120,7 @@ const HotelDetails = () => {
     try {
       const decoded = atob(token);
       userId = decoded.split(':')[0];
-    } catch(err) {
-      console.log('Using default userId 1');
-    }
+    } catch(err) {}
 
     const bookingData = {
       customer_id: userId,
@@ -143,9 +139,8 @@ const HotelDetails = () => {
       if (paymentMethod === 'sslcommerz') {
         const userStr = localStorage.getItem('user_info');
         const userObj = userStr ? JSON.parse(userStr) : {};
-        toast.info("🌐 Redirecting to SSLCommerz Secure Payment Gateway...");
+        toast.info("🌐 Redirecting to secure payment gateway...");
         
-        // Manual axios call for SSLCommerz since it's an external redirect
         const sslRes = await axios.post('http://localhost:5000/api/payments/initiate-sslcommerz', {
           booking_id: bookingRes.data?.bookingId || bookingRes.bookingId || 1,
           amount: calculateTotal(),
@@ -168,30 +163,19 @@ const HotelDetails = () => {
         payment_status: 'successful'
       }).unwrap();
       
-      const successMsg = 'Booking confirmed successfully! Redirecting to dashboard...';
-      setBookingMessage(successMsg);
-      toast.success(`🎉 ${successMsg}`);
-      
-      // Dispatch event for navbar notification
+      toast.success(`🎉 Booking confirmed!`);
       window.dispatchEvent(new Event('newNotification'));
       
-      // Reset form & redirect
       setCheckIn('');
       setCheckOut('');
       setSelectedRoom('');
-      setPaymentMethod('sslcommerz');
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1500);
+      setTimeout(() => navigate('/dashboard'), 1500);
     } catch (err) {
-      const errMsg = err?.data?.error || err?.data?.message || err?.message || 'Failed to create booking or payment.';
-      setBookingMessage(`❌ ${errMsg}`);
-      toast.error(errMsg);
+      toast.error(err?.data?.error || err?.message || 'Failed to create booking.');
     }
   };
 
   useEffect(() => {
-    // Restore selected dates and room if returning from login redirection
     const savedBooking = localStorage.getItem('pendingBooking');
     const token = localStorage.getItem('token');
     if (savedBooking && token) {
@@ -202,7 +186,7 @@ const HotelDetails = () => {
           if (parsed.checkOut) setCheckOut(parsed.checkOut);
           if (parsed.selectedRoom) setSelectedRoom(String(parsed.selectedRoom));
           if (parsed.paymentMethod) setPaymentMethod(parsed.paymentMethod);
-          setBookingMessage('Welcome back! Your reservation details have been restored. You can now complete your booking.');
+          toast.success('Your reservation details have been restored!');
           localStorage.removeItem('pendingBooking');
         }
       } catch (err) {
@@ -223,9 +207,7 @@ const HotelDetails = () => {
         const bookEnd = new Date(b.check_out_date);
         if (!isNaN(bookStart) && !isNaN(bookEnd)) {
           if (reqStart < bookEnd && reqEnd > bookStart) {
-            const fromDate = bookStart.toISOString().split('T')[0];
-            const toDate = bookEnd.toISOString().split('T')[0];
-            return { fromDate, toDate };
+            return { fromDate: bookStart.toISOString().split('T')[0], toDate: bookEnd.toISOString().split('T')[0] };
           }
         }
       }
@@ -239,219 +221,235 @@ const HotelDetails = () => {
   if (!hotel) return <div className="loader">Hotel not found.</div>;
 
   return (
-    <div className="hotel-details-page container section">
-      <div className="hotel-hero-image">
-        <img src={hotel.imageUrl || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'} alt={hotel.name} />
-      </div>
-
-      <div className="hotel-details-content">
-        <div className="hotel-main-info glass-panel">
-          <div className="hotel-header">
+    <div className="hotel-details-page">
+      {/* Immersive Hero Banner */}
+      <div className="hotel-hero-banner">
+        <img 
+          src={hotel.imageUrl || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'} 
+          alt={hotel.name} 
+          className="hotel-hero-bg" 
+        />
+        <div className="hotel-hero-overlay"></div>
+        <div className="hotel-hero-content">
+          <div className="hotel-rating-large">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} size={24} fill="#fcd34d" color="#fcd34d" />
+            ))}
+          </div>
+          <div className="hotel-title-group">
             <h1>{hotel.name}</h1>
-            <div className="hotel-rating">
-              <Star size={20} fill="var(--accent)" color="var(--accent)" />
-              <Star size={20} fill="var(--accent)" color="var(--accent)" />
-              <Star size={20} fill="var(--accent)" color="var(--accent)" />
-              <Star size={20} fill="var(--accent)" color="var(--accent)" />
-              <Star size={20} fill="var(--accent)" color="var(--accent)" />
+            <div className="hotel-location-badge">
+              <MapPin size={16} />
+              {hotel.address}, {hotel.city}
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="hotel-content-wrapper">
+        {/* Left Content Area */}
+        <div className="hotel-main-info">
           
-          <div className="hotel-location">
-            <MapPin size={18} />
-            <span>{hotel.address}, {hotel.city}</span>
+          {/* About & Amenities Card */}
+          <div className="glass-card">
+            <div className="hotel-about-text">
+              <h2>Experience {hotel.name}</h2>
+              <p>{hotel.description || "Discover a world of unparalleled luxury and personalized service. Nestled in the heart of the city, our hotel offers breathtaking views, exquisite dining, and world-class amenities designed to make your stay unforgettable."}</p>
+            </div>
+
+            <div className="premium-amenities">
+              <div className="amenity-pill"><Wifi size={20} /> High-Speed WiFi</div>
+              <div className="amenity-pill"><Coffee size={20} /> Artisan Breakfast</div>
+              <div className="amenity-pill"><Car size={20} /> Valet Parking</div>
+              <div className="amenity-pill"><Wind size={20} /> Climate Control</div>
+              <div className="amenity-pill"><ShieldCheck size={20} /> 24/7 Security</div>
+            </div>
           </div>
 
-          <div className="hotel-amenities">
-            <div className="amenity"><Wifi size={18} /> Free WiFi</div>
-            <div className="amenity"><Coffee size={18} /> Breakfast</div>
-            <div className="amenity"><Car size={18} /> Parking</div>
-            <div className="amenity"><Wind size={18} /> AC</div>
-          </div>
-          
-          <div className="hotel-about">
-            <h2>About this property</h2>
-            <p>{hotel.description}</p>
-          </div>
-
-          {/* Detailed Rooms Section */}
+          {/* Rooms Section */}
           {aggregatedRooms.length > 0 && (
-            <div className="hotel-room-types">
-              <h2>Room Availability & Types</h2>
+            <div className="hotel-rooms-container">
+              <h2 className="room-section-title">Select Your Sanctuary</h2>
+              
               <div className="room-types-grid">
                 {aggregatedRooms.map((rt, idx) => (
                   <div 
                     key={idx} 
-                    className={`room-type-card glass-panel ${selectedRoomType === rt.name ? 'active-type' : ''}`} 
+                    className={`room-type-card ${selectedRoomType === rt.name ? 'active-type' : ''}`}
                     onClick={() => {
                       setSelectedRoomType(rt.name);
-                      setSelectedRoom(''); // Clear specific room when changing type
+                      setSelectedRoom('');
                     }}
                   >
                     <div className="room-type-img-wrapper">
                       <img src={roomFallbackImages[idx % roomFallbackImages.length]} alt={rt.name} className="room-type-img" />
-                      <div className="room-type-badge">Premium</div>
+                      <div className="room-type-badge">Exclusive</div>
                     </div>
                     
                     <div className="room-type-content">
                       <div className="room-type-header">
                         <h3>{rt.name}</h3>
-                        <span className="room-type-price">${rt.price}<small>/night</small></span>
+                        <div className="room-type-price">${rt.price}<small>/night</small></div>
                       </div>
                       
-                      <div className="room-type-meta">
-                        <span className="meta-item"><BedDouble size={14} /> King Bed</span>
-                        <span className="meta-item"><Users size={14} /> 2 Guests</span>
-                        <span className="meta-item"><Maximize size={14} /> 45m²</span>
+                      <div className="room-meta">
+                        <span><BedDouble size={16} /> King Size</span>
+                        <span><Users size={16} /> 2 Guests</span>
+                        <span><Maximize size={16} /> 45m²</span>
                       </div>
                       
                       <p className="room-type-desc">{rt.description}</p>
-                    
-                    <div className="room-stats">
-                      <div className="stat-item">
-                        <span className="stat-val">{rt.total}</span>
-                        <span className="stat-label">Total Rooms</span>
+                      
+                      <div className="availability-indicator">
+                        <div className="progress-labels">
+                          <span className="label-avail">{rt.available} Available</span>
+                          <span className="label-booked">{rt.booked} Booked</span>
+                        </div>
+                        <div className="progress-bar">
+                          <div className="progress-fill avail" style={{ width: `${(rt.available / rt.total) * 100}%` }}></div>
+                          <div className="progress-fill booked" style={{ width: `${(rt.booked / rt.total) * 100}%` }}></div>
+                        </div>
                       </div>
-                      <div className="stat-item">
-                        <span className="stat-val">{Array.from(rt.floors).join(', ') || 'Various'}</span>
-                        <span className="stat-label">Floors</span>
-                      </div>
+                      
+                      <button className="select-type-btn">
+                        {selectedRoomType === rt.name ? 'Selected' : 'View Rooms'}
+                      </button>
                     </div>
-                    
-                    <div className="room-availability">
-                      <div className="avail-bar">
-                        <div className="avail-fill" style={{ width: `${(rt.available / rt.total) * 100}%` }}></div>
-                        <div className="booked-fill" style={{ width: `${(rt.booked / rt.total) * 100}%` }}></div>
-                      </div>
-                      <div className="avail-labels">
-                        <span className="avail-text">{rt.available} Available</span>
-                        <span className="booked-text">{rt.booked} Booked</span>
-                      </div>
-                    </div>
-                    
-                    <button 
-                      className={`btn ${selectedRoomType === rt.name ? 'btn-primary' : 'btn-outline'} select-room-btn`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedRoomType(rt.name);
-                        setSelectedRoom('');
-                      }}
-                    >
-                      {selectedRoomType === rt.name ? 'Type Selected' : 'View Available Rooms'}
-                    </button>
                   </div>
-                </div>
                 ))}
               </div>
-              
+
               {/* Specific Room Selection Matrix */}
               {selectedRoomType && (
-                <div className="specific-room-selector slide-in">
-                  <h3>Select Your Specific Room <span>({selectedRoomType})</span></h3>
-                  <div className="floor-matrix">
-                    {(() => {
-                      const selectedTypeData = aggregatedRooms.find(r => r.name === selectedRoomType);
-                      if (!selectedTypeData || selectedTypeData.availableRooms.length === 0) {
-                        return <p className="no-rooms-msg">No rooms currently available for this type.</p>;
-                      }
-                      
-                      // Group available rooms by floor
-                      const roomsByFloor = selectedTypeData.availableRooms.reduce((acc, r) => {
-                        const fl = r.floor_number || 'Unknown';
-                        if (!acc[fl]) acc[fl] = [];
-                        acc[fl].push(r);
-                        return acc;
-                      }, {});
-                      
-                      return Object.entries(roomsByFloor).map(([floor, fRooms]) => (
-                        <div key={floor} className="floor-row">
-                          <div className="floor-label">Floor {floor}</div>
-                          <div className="room-pills">
-                            {fRooms.map(r => (
-                              <button
-                                key={r.id}
-                                className={`room-pill ${selectedRoom === String(r.id) ? 'selected-pill' : ''}`}
-                                onClick={() => setSelectedRoom(String(r.id))}
-                              >
-                                {r.room_number}
-                              </button>
-                            ))}
-                          </div>
+                <div className="specific-room-matrix">
+                  <h3 className="matrix-title">Choose your specific <span>{selectedRoomType}</span></h3>
+                  
+                  {(() => {
+                    const selectedTypeData = aggregatedRooms.find(r => r.name === selectedRoomType);
+                    if (!selectedTypeData || selectedTypeData.availableRooms.length === 0) {
+                      return <p style={{color: 'rgba(255,255,255,0.6)'}}>No rooms available for this type currently.</p>;
+                    }
+                    
+                    const roomsByFloor = selectedTypeData.availableRooms.reduce((acc, r) => {
+                      const fl = r.floor_number || '1';
+                      if (!acc[fl]) acc[fl] = [];
+                      acc[fl].push(r);
+                      return acc;
+                    }, {});
+                    
+                    return Object.entries(roomsByFloor).map(([floor, fRooms]) => (
+                      <div key={floor} className="floor-row">
+                        <div className="floor-label">Floor {floor}</div>
+                        <div className="room-pills">
+                          {fRooms.map(r => (
+                            <button
+                              key={r.id}
+                              className={`room-pill ${selectedRoom === String(r.id) ? 'selected-pill' : ''}`}
+                              onClick={() => setSelectedRoom(String(r.id))}
+                            >
+                              {r.room_number}
+                            </button>
+                          ))}
                         </div>
-                      ));
-                    })()}
-                  </div>
+                      </div>
+                    ));
+                  })()}
                 </div>
               )}
             </div>
           )}
         </div>
 
-        <div className="hotel-booking-section glass-panel">
-          <h2>Reserve Your Stay</h2>
-          
-          <form onSubmit={handleBooking} className="booking-form">
-            <div className="form-group">
-              <label>Check In Date</label>
-              <input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} required={isLoggedIn} />
-            </div>
-            <div className="form-group">
-              <label>Check Out Date</label>
-              <input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} required={isLoggedIn} />
-            </div>
-            <div className="form-group">
-              <label>Select Suite / Room</label>
-              <select value={selectedRoom} onChange={e => setSelectedRoom(e.target.value)} required={isLoggedIn}>
-                <option value="">Choose a room type</option>
-                {rooms.map(room => (
-                  <option key={room.id} value={room.id}>
-                    {room.type || room.name} - ${room.base_price || room.price}/night
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="form-group">
-              <label>Payment Method</label>
-              <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} required>
-                <option value="sslcommerz">SSLCommerz (Online Gateway / bKash / Nagad / Cards)</option>
-                <option value="card">Credit/Debit Card (Offline/Local)</option>
-                <option value="bkash">bKash (Direct)</option>
-                <option value="nagad">Nagad (Direct)</option>
-                <option value="paypal">PayPal</option>
-              </select>
-            </div>
+        {/* Right Content Area - Booking Widget */}
+        <div className="booking-widget-container">
+          <div className="booking-widget-sticky">
+            <h2 className="booking-widget-title">Reserve Your Stay</h2>
             
-            {selectedRoomData && checkIn && checkOut && !conflict && (
-              <div className="price-summary">
-                <div className="price-row">
-                  <span>Room charge ({calculateDays()} nights)</span>
-                  <span>${calculateTotal()}</span>
-                </div>
-                <div className="price-row total">
-                  <span>Total Payable</span>
-                  <span>${calculateTotal()}</span>
-                </div>
+            <form onSubmit={handleBooking} className="premium-form">
+              <div className="input-group">
+                <label>Check In</label>
+                <input 
+                  type="date" 
+                  className="premium-input" 
+                  value={checkIn} 
+                  onChange={e => setCheckIn(e.target.value)} 
+                  required={isLoggedIn} 
+                />
               </div>
-            )}
-
-            {conflict && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#fca5a5', padding: '1rem', borderRadius: '8px', fontSize: '0.9rem', lineHeight: '1.5', marginTop: '5px' }}>
-                ⚠️ <strong>Dates Not Available:</strong> This room is already booked from <strong>{conflict.fromDate}</strong> to <strong>{conflict.toDate}</strong>.<br />
-                Please select dates outside this reserved period or pick a different room.
+              
+              <div className="input-group">
+                <label>Check Out</label>
+                <input 
+                  type="date" 
+                  className="premium-input" 
+                  value={checkOut} 
+                  onChange={e => setCheckOut(e.target.value)} 
+                  required={isLoggedIn} 
+                />
               </div>
-            )}
 
-            {bookingMessage && <div style={{color: '#38bdf8', marginTop: '10px', fontWeight: '600'}}>{bookingMessage}</div>}
+              <div className="input-group">
+                <label>Room Category</label>
+                <select 
+                  className="premium-input"
+                  value={selectedRoom} 
+                  onChange={e => setSelectedRoom(e.target.value)} 
+                  required={isLoggedIn}
+                >
+                  <option value="">Select a specific room</option>
+                  {rooms.map(room => (
+                    <option key={room.id} value={room.id} disabled={room.status !== 'available'}>
+                      {room.type || room.room_type_name || room.name} - Room {room.room_number} (${room.base_price || room.price})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <button 
-              type={isLoggedIn ? "submit" : "button"} 
-              className="btn btn-primary w-full" 
-              onClick={!isLoggedIn ? handleLoginRedirect : undefined}
-              disabled={bookingLoading || (isLoggedIn && (!selectedRoom || !!conflict))}
-            >
-              {bookingLoading ? 'Processing Reservation...' : (isLoggedIn ? 'Confirm Booking' : 'Login to Book Room')}
-            </button>
-          </form>
+              <div className="input-group">
+                <label>Payment Gateway</label>
+                <select 
+                  className="premium-input"
+                  value={paymentMethod} 
+                  onChange={e => setPaymentMethod(e.target.value)} 
+                  required
+                >
+                  <option value="sslcommerz">SSLCommerz (Online Gateway)</option>
+                  <option value="card">Credit/Debit Card (Direct)</option>
+                  <option value="bkash">bKash</option>
+                  <option value="nagad">Nagad</option>
+                </select>
+              </div>
+
+              {selectedRoomData && checkIn && checkOut && !conflict && (
+                <div className="price-summary-box">
+                  <div className="price-summary-row">
+                    <span>Rate ({calculateDays()} nights)</span>
+                    <span>${calculateTotal()}</span>
+                  </div>
+                  <div className="price-summary-row total-row">
+                    <span>Total Amount</span>
+                    <span>${calculateTotal()}</span>
+                  </div>
+                </div>
+              )}
+
+              {conflict && (
+                <div className="conflict-alert">
+                  <strong>⚠️ Dates Unavailable:</strong><br />
+                  This room is reserved from <strong>{conflict.fromDate}</strong> to <strong>{conflict.toDate}</strong>. Please change dates or select a different room.
+                </div>
+              )}
+
+              <button 
+                type={isLoggedIn ? "submit" : "button"} 
+                className="btn-reserve" 
+                onClick={!isLoggedIn ? handleLoginRedirect : undefined}
+                disabled={bookingLoading || (isLoggedIn && (!selectedRoom || !!conflict))}
+              >
+                {bookingLoading ? 'Processing...' : (isLoggedIn ? 'Confirm Reservation' : 'Login to Continue')}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>

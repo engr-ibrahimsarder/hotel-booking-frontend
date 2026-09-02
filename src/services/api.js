@@ -19,13 +19,13 @@ API.interceptors.request.use((req) => {
 // ==========================================
 export const registerUser = (data) => API.post('/auth/register', data);
 export const loginUser = (data) => API.post('/auth/login', data);
-export const verifyEmail = (data) => API.post('/auth/verify-email', data);
+export const verifyEmail = (data) => API.post('/auth/verify-otp', data);
 
 // ==========================================
 // 2. Users API
 // ==========================================
-export const getMyProfile = () => API.get('/users/me');
-export const updateMyProfile = (data) => API.put('/users/me', data);
+export const getMyProfile = () => API.get('/users/profile');
+export const updateMyProfile = (data) => API.put('/users/profile', data);
 
 // ==========================================
 // 3. Hotels API
