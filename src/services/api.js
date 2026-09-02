@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create an Axios instance
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://hotel-booking-backend-nu-one.vercel.app/api', // Adjust base URL via VITE_API_URL env var or fallback
+  baseURL: 'http://localhost:5000/api', // Updated base URL
 });
 
 // Interceptor to add authorization token if available
@@ -14,92 +14,117 @@ API.interceptors.request.use((req) => {
   return req;
 });
 
-// User API endpoints
-export const loginUser = (formData) => API.post('/users/login', formData);
-export const registerUser = (formData) => API.post('/users', formData);
-export const fetchAllUsers = () => API.get('/users');
-export const fetchUserDetails = (id) => API.get(`/users/${id}`);
-export const updateUserProfile = (id, userData) => API.put(`/users/${id}`, userData);
-export const deleteUser = (id) => API.delete(`/users/${id}`);
+// ==========================================
+// 1. Auth API
+// ==========================================
+export const registerUser = (data) => API.post('/auth/register', data);
+export const loginUser = (data) => API.post('/auth/login', data);
+export const verifyEmail = (data) => API.post('/auth/verify-email', data);
 
-// Hotel API endpoints
+// ==========================================
+// 2. Users API
+// ==========================================
+export const getMyProfile = () => API.get('/users/me');
+export const updateMyProfile = (data) => API.put('/users/me', data);
+
+// ==========================================
+// 3. Hotels API
+// ==========================================
 export const fetchHotels = () => API.get('/hotels');
-export const fetchHotelsByOwner = (ownerId) => API.get(`/hotels/owner/${ownerId}`);
 export const fetchHotelDetails = (id) => API.get(`/hotels/${id}`);
-export const createHotel = (hotelData) => API.post('/hotels', hotelData);
-export const updateHotel = (id, hotelData) => API.put(`/hotels/${id}`, hotelData);
-export const deleteHotel = (id) => API.delete(`/hotels/${id}`);
+export const fetchMyHotels = () => API.get('/hotels/owner/my-hotels'); // Requires Hotel Owner role
+export const createHotel = (data) => API.post('/hotels', data);
 
-// Room API endpoints
-export const fetchAllRooms = () => API.get('/rooms');
-export const fetchRoomById = (id) => API.get(`/rooms/${id}`);
-export const fetchRoomsByHotel = (hotelId) => API.get(`/rooms/hotel/${hotelId}`);
-export const createRoom = (roomData) => API.post('/rooms', roomData);
-export const updateRoom = (id, roomData) => API.put(`/rooms/${id}`, roomData);
+// ==========================================
+// 4. Rooms & Room Types (Nested under Hotels)
+// ==========================================
+export const fetchRoomTypes = (hotelId) => API.get(`/hotels/${hotelId}/room-types`);
+export const createRoomType = (hotelId, data) => API.post(`/hotels/${hotelId}/room-types`, data);
+export const fetchRooms = (hotelId) => API.get(`/hotels/${hotelId}/rooms`);
+export const createRoom = (hotelId, data) => API.post(`/hotels/${hotelId}/rooms`, data);
+
+// ==========================================
+// 5. Media & Coupons (Nested under Hotels)
+// ==========================================
+export const fetchHotelMedia = (hotelId) => API.get(`/hotels/${hotelId}/media`);
+export const createHotelMedia = (hotelId, data) => API.post(`/hotels/${hotelId}/media`, data);
+export const fetchHotelCoupons = (hotelId) => API.get(`/hotels/${hotelId}/coupons`);
+export const createHotelCoupon = (hotelId, data) => API.post(`/hotels/${hotelId}/coupons`, data);
+export const validateCoupon = (hotelId, data) => API.post(`/hotels/${hotelId}/coupons/validate`, data);
+
+// ==========================================
+// 6. Bookings API
+// ==========================================
+export const createBooking = (data) => API.post('/bookings', data);
+export const fetchMyBookings = () => API.get('/bookings/my-bookings');
+export const fetchHotelBookings = (hotelId) => API.get(`/hotels/${hotelId}/bookings`); // For owners/staff
+export const updateBookingStatus = (id, data) => API.patch(`/bookings/${id}/status`, data);
+
+// ==========================================
+// 7. Payments API
+// ==========================================
+export const processPayment = (data) => API.post('/payments', data);
+
+// ==========================================
+// 8. Reviews API
+// ==========================================
+export const submitReview = (data) => API.post('/reviews', data);
+export const fetchHotelReviews = (hotelId) => API.get(`/hotels/${hotelId}/reviews`); // Public
+export const fetchMyReviews = () => API.get('/reviews/my-reviews');
+
+// ==========================================
+// 9. Notifications API
+// ==========================================
+export const fetchMyNotifications = () => API.get('/notifications');
+export const markNotificationRead = (id) => API.patch(`/notifications/${id}/read`);
+export const markAllNotificationsRead = () => API.patch('/notifications/read-all');
+
+// ==========================================
+// 10. Rewards API
+// ==========================================
+export const fetchRewardBalance = () => API.get('/rewards/balance');
+export const fetchRewardHistory = () => API.get('/rewards/history');
+
+// ==========================================
+// 11. Staff & Admin API
+// ==========================================
+export const assignStaff = (hotelId, data) => API.post(`/hotels/${hotelId}/staff`, data);
+export const fetchAdminHotels = () => API.get('/admin/hotels'); // Admin only
+export const updateHotelStatus = (id, data) => API.patch(`/admin/hotels/${id}/status`, data);
+
+// ==========================================
+// 12. Missing Admin Dashboard Endpoints
+// ==========================================
+export const fetchAllUsers = () => API.get('/users');
+export const fetchAllBookings = () => API.get('/admin/bookings');
+export const fetchAllPayments = () => API.get('/admin/payments');
+export const fetchAllRooms = () => API.get('/admin/rooms');
+export const fetchAllRoomTypes = () => API.get('/admin/room-types');
+export const fetchAllStaff = () => API.get('/admin/staff');
+export const fetchAllMedia = () => API.get('/admin/media');
+export const fetchAllNotifications = () => API.get('/admin/notifications');
+export const fetchAllRewards = () => API.get('/admin/rewards');
+export const fetchAllReviews = () => API.get('/admin/reviews');
+export const fetchAllCoupons = () => API.get('/admin/coupons');
+export const updateRoom = (id, data) => API.put(`/rooms/${id}`, data);
 export const deleteRoom = (id) => API.delete(`/rooms/${id}`);
+export const updateHotel = (id, data) => API.put(`/hotels/${id}`, data);
+export const deleteHotel = (id) => API.delete(`/hotels/${id}`);
+export const updateBooking = (id, data) => API.put(`/bookings/${id}`, data);
 
-// Booking API endpoints
-export const createBooking = (bookingData) => API.post('/bookings', bookingData);
-export const fetchBookingById = (id) => API.get(`/bookings/${id}`);
-export const fetchUserBookings = (userId) => API.get(`/bookings/user/${userId}`);
-export const fetchBookingsByHotel = (hotelId) => API.get(`/bookings/hotel/${hotelId}`);
-export const fetchBookingsByRoom = (roomId) => API.get(`/bookings/room/${roomId}`);
-export const fetchAllBookings = () => API.get('/bookings');
-export const updateBooking = (id, bookingData) => API.put(`/bookings/${id}`, bookingData);
-export const deleteBooking = (id) => API.delete(`/bookings/${id}`);
+// ==========================================
+// 13. Missing Owner Dashboard Endpoints
+// ==========================================
+export const fetchHotelsByOwner = (ownerId) => API.get(`/owner/${ownerId}/hotels`);
+export const fetchRoomsByHotel = (hotelId) => API.get(`/hotels/${hotelId}/rooms`);
+export const fetchBookingsByHotel = (hotelId) => API.get(`/hotels/${hotelId}/bookings`);
+export const fetchStaffByHotel = (hotelId) => API.get(`/hotels/${hotelId}/staff`);
+export const uploadMedia = (data) => API.post('/media/upload', data);
+export const fetchCouponsByHotel = (hotelId) => API.get(`/hotels/${hotelId}/coupons`);
 
-// Payment API endpoints
-export const initiateSSLCommerz = (paymentData) => API.post('/payments/initiate-sslcommerz', paymentData);
-export const createPayment = (paymentData) => API.post('/payments', paymentData);
-export const fetchPaymentById = (id) => API.get(`/payments/${id}`);
-export const fetchAllPayments = () => API.get('/payments');
-export const updatePayment = (id, paymentData) => API.put(`/payments/${id}`, paymentData);
-export const deletePayment = (id) => API.delete(`/payments/${id}`);
-
-// Review API endpoints
-export const createReview = (reviewData) => API.post('/reviews', reviewData);
-export const fetchReviews = () => API.get('/reviews');
-export const fetchReviewById = (id) => API.get(`/reviews/${id}`);
-export const updateReview = (id, reviewData) => API.put(`/reviews/${id}`, reviewData);
-export const deleteReview = (id) => API.delete(`/reviews/${id}`);
-
-// Subscription API endpoints
-export const fetchSubscriptions = () => API.get('/subscriptions');
-export const fetchSubscriptionById = (id) => API.get(`/subscriptions/${id}`);
-export const createSubscription = (data) => API.post('/subscriptions', data);
-export const updateSubscription = (id, data) => API.put(`/subscriptions/${id}`, data);
-export const deleteSubscription = (id) => API.delete(`/subscriptions/${id}`);
-
-// Staff API endpoints
-export const addStaff = (data) => API.post('/staff', data);
-export const fetchStaffByHotel = (hotelId) => API.get(`/staff/hotel/${hotelId}`);
-export const removeStaff = (id) => API.delete(`/staff/${id}`);
-
-// Seasonal Pricing API endpoints
-export const createPricing = (data) => API.post('/seasonal-pricing', data);
-export const fetchPricingByHotel = (hotelId) => API.get(`/seasonal-pricing/hotel/${hotelId}`);
-export const fetchActivePricing = (hotelId, roomType, date) => API.get(`/seasonal-pricing/active?hotelId=${hotelId}&roomType=${roomType}&date=${date}`);
-export const updatePricing = (id, data) => API.put(`/seasonal-pricing/${id}`, data);
-export const deletePricing = (id) => API.delete(`/seasonal-pricing/${id}`);
-
-// Media Gallery API endpoints
-export const uploadMedia = (formData) => API.post('/media/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-export const fetchHotelMedia = (hotelId) => API.get(`/media/hotel/${hotelId}`);
-export const fetchRoomMedia = (roomId) => API.get(`/media/room/${roomId}`);
-export const deleteMedia = (id) => API.delete(`/media/${id}`);
-
-// Coupon API endpoints
-export const fetchCoupons = () => API.get('/coupons');
-export const fetchCouponsByHotel = (hotelId) => API.get(`/coupons/hotel/${hotelId}`);
-export const createCoupon = (data) => API.post('/coupons', data);
-export const validateCoupon = (data) => API.post('/coupons/validate', data);
-export const updateCoupon = (id, data) => API.put(`/coupons/${id}`, data);
-export const deleteCoupon = (id) => API.delete(`/coupons/${id}`);
-
-// Notification API endpoints
-export const fetchUserNotifications = (userId) => API.get(`/notifications/user/${userId}`);
-export const fetchUnreadCount = (userId) => API.get(`/notifications/user/${userId}/unread`);
-export const markNotificationAsRead = (id) => API.put(`/notifications/${id}/read`);
-export const markAllNotificationsAsRead = (userId) => API.put(`/notifications/user/${userId}/read-all`);
+// ==========================================
+// 14. Missing Global Endpoints
+// ==========================================
+export const fetchReviews = () => API.get('/admin/reviews');
 
 export default API;

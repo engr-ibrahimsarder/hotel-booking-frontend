@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { loginUser } from '../services/api';
+import { useLoginUserMutation } from '../services/apiSlice';
 import './Auth.css';
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loginUser, { isLoading: loading }] = useLoginUserMutation();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -16,31 +15,26 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
-    
     try {
-      const res = await loginUser(formData);
+      const res = await loginUser(formData).unwrap();
       const userRole = res.data.user?.role || 'customer';
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('role', userRole);
       if (res.data.user) {
-        localStorage.setItem('user_id', res.data.user.id || 1);
+        localStorage.setItem('user_id', res.data.user.id);
         localStorage.setItem('user_info', JSON.stringify(res.data.user));
       }
-      const defaultUrl = userRole === 'admin' ? '/admin' : (userRole === 'hotel_owner' ? '/owner-dashboard' : '/dashboard');
+      
+      const defaultUrl = userRole === 'admin' ? '/admin' : (userRole === 'hotel_owner' ? '/owner-dashboard' : '/');
       const redirectUrl = localStorage.getItem('redirectAfterLogin') || defaultUrl;
       localStorage.removeItem('redirectAfterLogin');
+      
       toast.success('✨ Login successful! Welcome back.');
       setTimeout(() => {
-        window.location.href = redirectUrl;
+        navigate(redirectUrl);
       }, 700);
     } catch (err) {
-      const msg = err.response?.data?.message || 'Login failed. Please try again.';
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setLoading(false);
+      toast.error(err?.data?.message || 'Login failed. Please try again.');
     }
   };
 
@@ -52,7 +46,7 @@ const Login = () => {
           <p>Login to your Luxora account</p>
         </div>
         
-        {error && <div className="auth-error">{error}</div>}
+
         
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">

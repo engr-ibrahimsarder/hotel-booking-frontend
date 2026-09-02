@@ -33,7 +33,7 @@ import {
   Send,
   Sparkles
 } from 'lucide-react';
-import { fetchAllUsers, fetchHotels, fetchAllBookings, fetchAllPayments, fetchAllRooms, createRoom, updateRoom, updateBooking, deleteRoom, createHotel, updateHotel, deleteHotel } from '../services/api';
+import { fetchAllUsers, fetchHotels, fetchAllBookings, fetchAllPayments, fetchAllRooms, fetchAllRoomTypes, fetchAllStaff, fetchAllMedia, fetchAllNotifications, fetchAllRewards, fetchReviews, fetchAllCoupons, createRoom, updateRoom, updateBooking, deleteRoom, createHotel, updateHotel, deleteHotel } from '../services/api';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -92,107 +92,22 @@ const AdminDashboard = () => {
     status: 'approved'
   });
 
-  // Real-Time Customer Support Chat State
-  const [supportChats, setSupportChats] = useState(() => {
-    try {
-      const saved = localStorage.getItem('luxora_realtime_support');
-      if (saved) return JSON.parse(saved);
-    } catch(e) {}
-    return [
-      {
-        id: 'CHT-101',
-        customerName: 'Sarah Jenkins',
-        email: 's.jenkins@vip.com',
-        avatar: 'SJ',
-        status: 'online',
-        lastSeen: 'Just now',
-        bookingRef: 'BLK-9081 (Presidential Suite)',
-        unread: 1,
-        messages: [
-          { sender: 'customer', text: 'Hello Admin! I have a question regarding early check-in for my Presidential Ocean Suite reservation next week.', time: '10:14 AM' },
-          { sender: 'admin', text: 'Good day Ms. Jenkins! Thank you for contacting Luxora VIP Support. We would be delighted to arrange complimentary early check-in for you.', time: '10:15 AM' },
-          { sender: 'customer', text: 'That is fantastic! Also, can we request an airport limousine shuttle upon arrival at Cox\'s Bazar airport?', time: '10:16 AM' }
-        ]
-      },
-      {
-        id: 'CHT-102',
-        customerName: 'Mohammed Al-Rahman',
-        email: 'alrahman@estate.ae',
-        avatar: 'MA',
-        status: 'online',
-        lastSeen: '2m ago',
-        bookingRef: 'BLK-9082 (Royal Penthouse)',
-        unread: 0,
-        messages: [
-          { sender: 'customer', text: 'Salam / Hello, I completed my payment via bKash VIP Gateway ($5,800). Could you confirm if the private infinity pool heater will be turned on?', time: '09:40 AM' },
-          { sender: 'admin', text: 'Wa Alaikum Assalam! Yes, Mr. Al-Rahman, payment received and confirmed! The pool heating schedule has been programmed to 29°C for your arrival.', time: '09:43 AM' },
-          { sender: 'customer', text: 'Shukran! Excellent service as always.', time: '09:45 AM' }
-        ]
-      },
-      {
-        id: 'CHT-103',
-        customerName: 'Tanvir Hossain',
-        email: 'tanvir@techcorp.bd',
-        avatar: 'TH',
-        status: 'offline',
-        lastSeen: '1h ago',
-        bookingRef: 'BLK-9085 (Executive Room)',
-        unread: 0,
-        messages: [
-          { sender: 'customer', text: 'Hi, can I use promo coupon EID2026 for extending my stay by 2 days?', time: '08:20 AM' },
-          { sender: 'admin', text: 'Hello Tanvir, yes! We have extended the coupon expiration so you will receive the 15% VIP discount on your stay extension.', time: '08:25 AM' }
-        ]
-      }
-    ];
-  });
 
-  const [activeChatId, setActiveChatId] = useState('CHT-101');
-  const [adminReplyText, setAdminReplyText] = useState('');
-  const [customerTyping, setCustomerTyping] = useState(false);
 
   // Dynamic Data States (with rich fallbacks for demo & immediate rendering)
-  const [bookingsList, setBookingsList] = useState([
-    { id: 'BLK-9081', guest: 'Sarah Jenkins', email: 's.jenkins@vip.com', avatar: 'SJ', room: 'Presidential Ocean Suite', checkIn: 'Aug 04, 2026', checkOut: 'Aug 09, 2026', amount: 3250, gateway: 'Credit Card', status: 'confirmed' },
-    { id: 'BLK-9082', guest: 'Mohammed Al-Rahman', email: 'alrahman@estate.ae', avatar: 'MA', room: 'Royal Penthouse Villa', checkIn: 'Aug 05, 2026', checkOut: 'Aug 12, 2026', amount: 5800, gateway: 'bKash VIP', status: 'checkedin' },
-    { id: 'BLK-9083', guest: 'Elena Rostova', email: 'elena.r@couture.fr', avatar: 'ER', room: 'Deluxe Lagoon Suite', checkIn: 'Aug 08, 2026', checkOut: 'Aug 15, 2026', amount: 1960, gateway: 'Stripe', status: 'pending' },
-    { id: 'BLK-9084', guest: 'David & Emily Clark', email: 'clarks@globe.uk', avatar: 'DC', room: 'Infinity Pool Pavilion', checkIn: 'Aug 10, 2026', checkOut: 'Aug 14, 2026', amount: 2400, gateway: 'PayPal', status: 'confirmed' },
-    { id: 'BLK-9085', guest: 'Tanvir Hossain', email: 'tanvir@techcorp.bd', avatar: 'TH', room: 'Executive Skyline Room', checkIn: 'Aug 11, 2026', checkOut: 'Aug 13, 2026', amount: 750, gateway: 'Nagad', status: 'confirmed' },
-    { id: 'BLK-9086', guest: 'Marcus & Sofia', email: 'sofia.w@nordic.se', avatar: 'MS', room: 'Grand Ballroom Sanctuary', checkIn: 'Aug 14, 2026', checkOut: 'Aug 21, 2026', amount: 4100, gateway: 'Credit Card', status: 'cancelled' },
-    { id: 'BLK-9087', guest: 'Michael Chang', email: 'chang@innovate.sg', avatar: 'MC', room: 'Deluxe Garden Bungalow', checkIn: 'Aug 15, 2026', checkOut: 'Aug 18, 2026', amount: 1200, gateway: 'bKash', status: 'confirmed' }
-  ]);
+  const [bookingsList, setBookingsList] = useState([]);
+  const [roomsList, setRoomsList] = useState([]);
+  const [usersList, setUsersList] = useState([]);
+  const [hotelsList, setHotelsList] = useState([]);
+  const [paymentsList, setPaymentsList] = useState([]);
 
-  const [roomsList, setRoomsList] = useState([
-    { id: 101, title: 'Presidential Ocean Suite', type: 'Suite • 250 sqm', price: 650, status: 'Available', guests: '4 Guests', beds: 'King Bed + Balcony', img: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-    { id: 102, title: 'Royal Penthouse Villa', type: 'Villa • 400 sqm', price: 950, status: 'Occupied', guests: '6 Guests', beds: '2 King Beds + Infinity Pool', img: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-    { id: 103, title: 'Deluxe Lagoon Suite', type: 'Suite • 140 sqm', price: 380, status: 'Available', guests: '2 Guests', beds: 'King Bed + Jacuzzi', img: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-    { id: 104, title: 'Infinity Pool Pavilion', type: 'Pavilion • 180 sqm', price: 520, status: 'Maintenance', guests: '3 Guests', beds: 'King Bed + Private Pool', img: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-    { id: 105, title: 'Executive Skyline Room', type: 'Room • 85 sqm', price: 280, status: 'Available', guests: '2 Guests', beds: 'Queen Bed + Work desk', img: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
-    { id: 106, title: 'Deluxe Garden Bungalow', type: 'Bungalow • 110 sqm', price: 310, status: 'Available', guests: '2 Guests', beds: 'King Bed + Garden deck', img: 'https://images.unsplash.com/photo-1540518614846-7ede433c1390?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }
-  ]);
-
-  const [usersList, setUsersList] = useState([
-    { id: 'USR-001', name: `${adminInfo.name} (${adminInfo.role})`, email: adminInfo.email, role: 'admin', tier: 'Diamond VIP', spend: '$14,500', status: 'Active' },
-    { id: 'USR-002', name: 'Sarah Jenkins', email: 's.jenkins@vip.com', role: 'customer', tier: 'Platinum', spend: '$8,250', status: 'Active' },
-    { id: 'USR-003', name: 'Mohammed Al-Rahman', email: 'alrahman@estate.ae', role: 'customer', tier: 'Diamond VIP', spend: '$22,400', status: 'Active' },
-    { id: 'USR-004', name: 'Elena Rostova', email: 'elena.r@couture.fr', role: 'customer', tier: 'Gold', spend: '$3,100', status: 'Active' },
-    { id: 'USR-005', name: 'Tanvir Hossain', email: 'tanvir@techcorp.bd', role: 'customer', tier: 'Silver', spend: '$950', status: 'Active' }
-  ]);
-
-  const [hotelsList, setHotelsList] = useState([
-    { id: 'HT-01', rawId: 1, owner_id: 1, name: 'Luxora Grand Beach Resort', address: 'Kolatoli Beach Road', city: 'Cox\'s Bazar', description: 'Experience the longest sea beach from your luxury balcony.', amenities: 'WiFi, AC, Pool, Gym, Spa', status: 'approved', location: 'Cox\'s Bazar, Bangladesh', rooms: 120, occupancy: '92%', rating: '4.9 ★', revenue: '$64,200' },
-    { id: 'HT-02', rawId: 2, owner_id: 1, name: 'Royal Skyline Hotel & Suites', address: 'Gulshan 2, Avenue 10', city: 'Dhaka', description: 'A luxurious stay in the heart of Dhaka with premium amenities.', amenities: 'WiFi, AC, Pool, Breakfast', status: 'approved', location: 'Dhaka, Bangladesh', rooms: 85, occupancy: '84%', rating: '4.8 ★', revenue: '$48,150' },
-    { id: 'HT-03', rawId: 3, owner_id: 1, name: 'Tea Garden Luxury Sanctuary', address: 'Srimangal Road', city: 'Sylhet', description: 'A peaceful retreat surrounded by lush green tea gardens.', amenities: 'WiFi, AC, Breakfast, Spa', status: 'approved', location: 'Sylhet, Bangladesh', rooms: 45, occupancy: '78%', rating: '4.9 ★', revenue: '$31,400' },
-    { id: 'HT-04', rawId: 4, owner_id: 1, name: 'Luxora Marina Waterfront', address: 'Marina Promenade', city: 'Dubai', description: 'World-class luxury living directly on the Dubai Marina waterfront.', amenities: 'WiFi, AC, Infinity Pool, Butler Service', status: 'approved', location: 'Dubai, UAE', rooms: 160, occupancy: '96%', rating: '5.0 ★', revenue: '$142,800' },
-    { id: 'HT-05', rawId: 5, owner_id: 1, name: 'Grand Plaza Midtown', address: '5th Avenue & 42nd St', city: 'New York', description: 'Sophisticated Manhattan skyline views with private penthouse access.', amenities: 'WiFi, AC, Gym, Fine Dining', status: 'approved', location: 'New York, USA', rooms: 210, occupancy: '88%', rating: '4.7 ★', revenue: '$195,500' }
-  ]);
-
-  const [paymentsList, setPaymentsList] = useState([
-    { id: 'TX-89410', bookingId: 'BLK-9081', customer: 'Sarah Jenkins', method: 'Credit Card', amount: 3250, date: 'Aug 01, 2026', status: 'Paid' },
-    { id: 'TX-89411', bookingId: 'BLK-9082', customer: 'Mohammed Al-Rahman', method: 'bKash VIP Gateway', amount: 5800, date: 'Aug 01, 2026', status: 'Paid' },
-    { id: 'TX-89412', bookingId: 'BLK-9083', customer: 'Elena Rostova', method: 'Stripe Global', amount: 1960, date: 'Aug 02, 2026', status: 'Pending' },
-    { id: 'TX-89413', bookingId: 'BLK-9084', customer: 'David & Emily Clark', method: 'PayPal', amount: 2400, date: 'Aug 02, 2026', status: 'Paid' },
-    { id: 'TX-89414', bookingId: 'BLK-9085', customer: 'Tanvir Hossain', method: 'Nagad Business', amount: 750, date: 'Aug 03, 2026', status: 'Paid' }
-  ]);
+  const [roomTypesList, setRoomTypesList] = useState([]);
+  const [staffList, setStaffList] = useState([]);
+  const [mediaList, setMediaList] = useState([]);
+  const [notificationsList, setNotificationsList] = useState([]);
+  const [rewardsList, setRewardsList] = useState([]);
+  const [reviewsList, setReviewsList] = useState([]);
+  const [couponsList, setCouponsList] = useState([]);
 
   useEffect(() => {
     // Check authentication and load real API data to enrich default state
@@ -226,13 +141,36 @@ const AdminDashboard = () => {
       fetchHotels().catch(() => ({ data: [] })),
       fetchAllBookings().catch(() => ({ data: [] })),
       fetchAllPayments().catch(() => ({ data: [] })),
-      fetchAllRooms().catch(() => ({ data: [] }))
-    ]).then(([usersRes, hotelsRes, bookingsRes, paymentsRes, roomsRes]) => {
+      fetchAllRooms().catch(() => ({ data: [] })),
+      fetchAllRoomTypes().catch(() => ({ data: [] })),
+      fetchAllStaff().catch(() => ({ data: [] })),
+      fetchAllMedia().catch(() => ({ data: [] })),
+      fetchAllNotifications().catch(() => ({ data: [] })),
+      fetchAllRewards().catch(() => ({ data: [] })),
+      fetchReviews().catch(() => ({ data: [] })),
+      fetchAllCoupons().catch(() => ({ data: [] }))
+    ]).then(([usersRes, hotelsRes, bookingsRes, paymentsRes, roomsRes, roomTypesRes, staffRes, mediaRes, notifRes, rewardsRes, reviewsRes, couponsRes]) => {
       const apiUsers = Array.isArray(usersRes.data) ? usersRes.data : (usersRes.data?.data || []);
       const apiHotels = Array.isArray(hotelsRes.data) ? hotelsRes.data : (hotelsRes.data?.data || []);
       const apiBookings = Array.isArray(bookingsRes.data) ? bookingsRes.data : (bookingsRes.data?.data || []);
       const apiPayments = Array.isArray(paymentsRes.data) ? paymentsRes.data : (paymentsRes.data?.data || []);
       const apiRooms = Array.isArray(roomsRes.data) ? roomsRes.data : (roomsRes.data?.data || []);
+      
+      const apiRoomTypes = Array.isArray(roomTypesRes.data) ? roomTypesRes.data : (roomTypesRes.data?.data || []);
+      const apiStaff = Array.isArray(staffRes.data) ? staffRes.data : (staffRes.data?.data || []);
+      const apiMedia = Array.isArray(mediaRes.data) ? mediaRes.data : (mediaRes.data?.data || []);
+      const apiNotifs = Array.isArray(notifRes.data) ? notifRes.data : (notifRes.data?.data || []);
+      const apiRewards = Array.isArray(rewardsRes.data) ? rewardsRes.data : (rewardsRes.data?.data || []);
+      const apiReviews = Array.isArray(reviewsRes.data) ? reviewsRes.data : (reviewsRes.data?.data || []);
+      const apiCoupons = Array.isArray(couponsRes.data) ? couponsRes.data : (couponsRes.data?.data || []);
+
+      setRoomTypesList(apiRoomTypes);
+      setStaffList(apiStaff);
+      setMediaList(apiMedia);
+      setNotificationsList(apiNotifs);
+      setRewardsList(apiRewards);
+      setReviewsList(apiReviews);
+      setCouponsList(apiCoupons);
 
       if (apiUsers && apiUsers.length > 0) {
         const mappedUsers = apiUsers.map(u => ({
@@ -683,80 +621,6 @@ const AdminDashboard = () => {
     }
   };
 
-  // Synchronize support chats with localStorage and listen for frontend customer messages
-  useEffect(() => {
-    localStorage.setItem('luxora_realtime_support', JSON.stringify(supportChats));
-  }, [supportChats]);
-
-  useEffect(() => {
-    const handleStorageChange = () => {
-      try {
-        const saved = localStorage.getItem('luxora_realtime_support');
-        if (saved) setSupportChats(JSON.parse(saved));
-      } catch(err) {}
-    };
-    window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('localChatUpdate', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('localChatUpdate', handleStorageChange);
-    };
-  }, []);
-
-  const handleSendAdminReply = (e) => {
-    e.preventDefault();
-    if (!adminReplyText.trim()) return;
-    const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const updatedChats = supportChats.map(chat => {
-      if (chat.id === activeChatId || (!activeChatId && chat === supportChats[0])) {
-        return {
-          ...chat,
-          unread: 0,
-          messages: [...chat.messages, { sender: 'admin', text: adminReplyText.trim(), time: timeString }]
-        };
-      }
-      return chat;
-    });
-    setSupportChats(updatedChats);
-    setAdminReplyText('');
-    showToast('Reply sent in real-time to guest!');
-    try {
-      localStorage.setItem('luxora_realtime_support', JSON.stringify(updatedChats));
-      window.dispatchEvent(new Event('storage'));
-      window.dispatchEvent(new Event('localChatUpdate'));
-    } catch(err) {}
-
-    // Simulate real-time automated customer response if demo ticket
-    setTimeout(() => {
-      setCustomerTyping(true);
-      setTimeout(() => {
-        setCustomerTyping(false);
-        const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const autoResponses = [
-          "Thank you so much for the real-time assistance! Greatly appreciated!",
-          "Awesome! Everything looks perfectly arranged now. Thank you Admin!",
-          "That completely resolves my inquiry. Looking forward to staying at Luxora!",
-          "Excellent service! Thank you for confirming so fast."
-        ];
-        const randomReply = autoResponses[Math.floor(Math.random() * autoResponses.length)];
-        setSupportChats(prev => {
-          const next = prev.map(c => {
-            if (c.id === activeChatId) {
-              return { ...c, messages: [...c.messages, { sender: 'customer', text: randomReply, time: replyTime }] };
-            }
-            return c;
-          });
-          try {
-            localStorage.setItem('luxora_realtime_support', JSON.stringify(next));
-            window.dispatchEvent(new Event('storage'));
-            window.dispatchEvent(new Event('localChatUpdate'));
-          } catch(e) {}
-          return next;
-        });
-      }, 3000);
-    }, 1500);
-  };
-
   // Filtered lists for search & tab pills
   const filteredBookings = bookingsList.filter(b => {
     const matchesSearch = b.guest.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -884,17 +748,33 @@ const AdminDashboard = () => {
             <span className="spice-nav-badge" style={{ background: 'rgba(6, 182, 212, 0.2)', color: 'var(--spice-cyan)' }}>${totalRevenue >= 1000 ? `${(totalRevenue/1000).toFixed(1)}k` : totalRevenue}</span>
           </button>
 
+
           <button 
-            className={`spice-nav-item ${activeTab === 'support' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('support'); setSidebarOpen(false); }}
+            className={`spice-nav-item ${activeTab === 'roomTypes' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('roomTypes'); setSidebarOpen(false); }}
           >
             <div className="spice-nav-item-left">
-              <Headset size={19} />
-              <span>Live Guest Support</span>
+              <BedDouble size={19} />
+              <span>Room Types</span>
             </div>
-            <span className="spice-nav-badge" style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.4)' }}>
-              {supportChats.filter(c => c.status === 'online').length || 'Live'}
-            </span>
+          </button>
+          <button 
+            className={`spice-nav-item ${activeTab === 'staff' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('staff'); setSidebarOpen(false); }}
+          >
+            <div className="spice-nav-item-left">
+              <Users size={19} />
+              <span>Staff Members</span>
+            </div>
+          </button>
+          <button 
+            className={`spice-nav-item ${activeTab === 'media' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('media'); setSidebarOpen(false); }}
+          >
+            <div className="spice-nav-item-left">
+              <Sparkles size={19} />
+              <span>Media Gallery</span>
+            </div>
           </button>
           <button 
             className={`spice-nav-item ${activeTab === 'coupons' ? 'active' : ''}`}
@@ -902,16 +782,34 @@ const AdminDashboard = () => {
           >
             <div className="spice-nav-item-left">
               <Percent size={19} />
-              <span>Coupons Mgmt</span>
+              <span>Coupons</span>
             </div>
           </button>
           <button 
-            className={`spice-nav-item ${activeTab === 'subscriptions' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('subscriptions'); setSidebarOpen(false); }}
+            className={`spice-nav-item ${activeTab === 'notifications' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('notifications'); setSidebarOpen(false); }}
+          >
+            <div className="spice-nav-item-left">
+              <Bell size={19} />
+              <span>Notifications</span>
+            </div>
+          </button>
+          <button 
+            className={`spice-nav-item ${activeTab === 'reviews' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('reviews'); setSidebarOpen(false); }}
+          >
+            <div className="spice-nav-item-left">
+              <MessageSquare size={19} />
+              <span>Guest Reviews</span>
+            </div>
+          </button>
+          <button 
+            className={`spice-nav-item ${activeTab === 'rewards' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('rewards'); setSidebarOpen(false); }}
           >
             <div className="spice-nav-item-left">
               <DollarSign size={19} />
-              <span>Subscriptions</span>
+              <span>Reward Points</span>
             </div>
           </button>
         </div>
@@ -961,10 +859,14 @@ const AdminDashboard = () => {
                 {activeTab === 'users' && 'VIP Guests & User Accounts'}
                 {activeTab === 'hotels' && 'Global Resort Properties'}
                 {activeTab === 'payments' && 'Financial Ledger & Invoices'}
+                {activeTab === 'roomTypes' && 'Room Types Configurations'}
+                {activeTab === 'staff' && 'Hotel Staff Management'}
+                {activeTab === 'media' && 'Global Media Gallery'}
                 {activeTab === 'coupons' && 'Discount Coupons Control'}
-                {activeTab === 'subscriptions' && 'Subscription Plans Management'}
+                {activeTab === 'notifications' && 'System Notifications Log'}
+                {activeTab === 'reviews' && 'Guest Feedback & Reviews'}
+                {activeTab === 'rewards' && 'Customer Reward Points'}
                 {activeTab === 'settings' && 'System Preferences'}
-                {activeTab === 'support' && 'Live Support Center'}
               </h1>
               <p>Spice Angular Dark Enterprise Panel • Realtime synchronization active</p>
             </div>
@@ -1851,25 +1753,201 @@ const AdminDashboard = () => {
           <div className="spice-table-card">
             <div className="spice-table-header">
               <h3 className="spice-table-title">Discount Coupons</h3>
-              <button className="spice-btn spice-btn-primary">Create New Coupon</button>
             </div>
-            <div style={{ padding: '20px', color: '#94a3b8' }}>
-              <p>Coupons management API integrated. Connect table data here.</p>
+            <div className="spice-table-wrapper">
+              <table className="spice-table">
+                <thead>
+                  <tr><th>Code</th><th>Type</th><th>Value</th><th>Max Uses</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  {couponsList.map(c => (
+                    <tr key={c.id}>
+                      <td><strong>{c.code}</strong></td>
+                      <td>{c.discount_type}</td>
+                      <td>{c.discount_value}</td>
+                      <td>{c.max_uses}</td>
+                      <td>
+                        <span className={`spice-status ${c.is_active ? 'success' : 'pending'}`}>
+                          {c.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {couponsList.length === 0 && <tr><td colSpan="5">No coupons found.</td></tr>}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
 
         {/* ========================================================
-            TAB: SUBSCRIPTIONS
+            TAB: ROOM TYPES
            ======================================================== */}
-        {activeTab === 'subscriptions' && (
+        {activeTab === 'roomTypes' && (
           <div className="spice-table-card">
             <div className="spice-table-header">
-              <h3 className="spice-table-title">Subscription Plans</h3>
-              <button className="spice-btn spice-btn-primary">Create New Plan</button>
+              <h3 className="spice-table-title">Room Types Configurations</h3>
             </div>
-            <div style={{ padding: '20px', color: '#94a3b8' }}>
-              <p>Subscription plans management API integrated. Connect table data here.</p>
+            <div className="spice-table-wrapper">
+              <table className="spice-table">
+                <thead>
+                  <tr><th>ID</th><th>Hotel ID</th><th>Name</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  {roomTypesList.map(r => (
+                    <tr key={r.id}>
+                      <td>#{r.id}</td>
+                      <td>{r.hotel_id}</td>
+                      <td><strong>{r.name}</strong></td>
+                      <td style={{ maxWidth: '300px', whiteSpace: 'normal' }}>{r.description}</td>
+                    </tr>
+                  ))}
+                  {roomTypesList.length === 0 && <tr><td colSpan="4">No room types found.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: STAFF
+           ======================================================== */}
+        {activeTab === 'staff' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">Hotel Staff Management</h3>
+            </div>
+            <div className="spice-table-wrapper">
+              <table className="spice-table">
+                <thead>
+                  <tr><th>ID</th><th>Hotel ID</th><th>Staff User ID</th><th>Assigned Date</th></tr>
+                </thead>
+                <tbody>
+                  {staffList.map(s => (
+                    <tr key={s.id}>
+                      <td>#{s.id}</td>
+                      <td>Hotel {s.hotel_id}</td>
+                      <td>User {s.staff_id}</td>
+                      <td>{new Date(s.created_at).toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                  {staffList.length === 0 && <tr><td colSpan="4">No staff assignments found.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: MEDIA
+           ======================================================== */}
+        {activeTab === 'media' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">Global Media Gallery</h3>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', padding: '1rem' }}>
+              {mediaList.map(m => (
+                <div key={m.id} style={{ background: 'var(--spice-surface-alt)', padding: '10px', borderRadius: '12px' }}>
+                  <img src={`http://localhost:5000${m.image_url}`} style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px' }} />
+                  <div style={{ marginTop: '10px', fontSize: '0.8rem', color: 'var(--spice-text-dim)' }}>Hotel {m.hotel_id} {m.room_id ? `| Room ${m.room_id}` : ''}</div>
+                </div>
+              ))}
+              {mediaList.length === 0 && <div style={{ color: 'var(--spice-text-dim)' }}>No media uploaded.</div>}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: NOTIFICATIONS
+           ======================================================== */}
+        {activeTab === 'notifications' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">System Notifications</h3>
+            </div>
+            <div className="spice-table-wrapper">
+              <table className="spice-table">
+                <thead>
+                  <tr><th>ID</th><th>User ID</th><th>Title</th><th>Message</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                  {notificationsList.map(n => (
+                    <tr key={n.id}>
+                      <td>#{n.id}</td>
+                      <td>User {n.user_id}</td>
+                      <td><strong>{n.title}</strong></td>
+                      <td>{n.message}</td>
+                      <td>{new Date(n.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  {notificationsList.length === 0 && <tr><td colSpan="5">No notifications found.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: REVIEWS
+           ======================================================== */}
+        {activeTab === 'reviews' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">Guest Reviews</h3>
+            </div>
+            <div className="spice-table-wrapper">
+              <table className="spice-table">
+                <thead>
+                  <tr><th>ID</th><th>Hotel ID</th><th>User ID</th><th>Rating</th><th>Comment</th></tr>
+                </thead>
+                <tbody>
+                  {reviewsList.map(r => (
+                    <tr key={r.id}>
+                      <td>#{r.id}</td>
+                      <td>Hotel {r.hotel_id}</td>
+                      <td>User {r.customer_id}</td>
+                      <td>{r.rating} ★</td>
+                      <td style={{ maxWidth: '300px', whiteSpace: 'normal' }}>{r.comment}</td>
+                    </tr>
+                  ))}
+                  {reviewsList.length === 0 && <tr><td colSpan="5">No reviews found.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB: REWARDS
+           ======================================================== */}
+        {activeTab === 'rewards' && (
+          <div className="spice-table-card">
+            <div className="spice-table-header">
+              <h3 className="spice-table-title">Reward Points</h3>
+            </div>
+            <div className="spice-table-wrapper">
+              <table className="spice-table">
+                <thead>
+                  <tr><th>ID</th><th>User ID</th><th>Points</th><th>Transaction Type</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                  {rewardsList.map(r => (
+                    <tr key={r.id}>
+                      <td>#{r.id}</td>
+                      <td>User {r.customer_id}</td>
+                      <td>{r.points}</td>
+                      <td>
+                        <span className={`spice-status ${r.transaction_type === 'earned' ? 'success' : 'pending'}`}>
+                          {r.transaction_type}
+                        </span>
+                      </td>
+                      <td>{new Date(r.created_at).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                  {rewardsList.length === 0 && <tr><td colSpan="5">No reward points found.</td></tr>}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

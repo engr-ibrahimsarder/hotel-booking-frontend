@@ -1,23 +1,22 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Home, Compass, User, LogOut, Bell, Menu, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import './Navbar.css';
 
 const Navbar = () => {
+  const location = useLocation(); // Forces re-render on route change
   const token = localStorage.getItem('token'); // Simplistic auth check
   const role = localStorage.getItem('role');
   const [notificationCount, setNotificationCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userName, setUserName] = useState(() => {
-    try {
-      const stored = localStorage.getItem('user_info');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        return parsed.name || parsed.email?.split('@')[0] || '';
-      }
-    } catch (e) {}
-    return '';
-  });
+  let userName = '';
+  try {
+    const stored = localStorage.getItem('user_info');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      userName = parsed.name || parsed.email?.split('@')[0] || '';
+    }
+  } catch (e) {}
 
   useEffect(() => {
     const handleNewNotification = () => {
@@ -31,13 +30,7 @@ const Navbar = () => {
     };
 
     const handleStorage = () => {
-      try {
-        const stored = localStorage.getItem('user_info');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setUserName(parsed.name || parsed.email?.split('@')[0] || '');
-        }
-      } catch (e) {}
+      // Re-renders are primarily handled by useLocation now
     };
 
     window.addEventListener('newNotification', handleNewNotification);

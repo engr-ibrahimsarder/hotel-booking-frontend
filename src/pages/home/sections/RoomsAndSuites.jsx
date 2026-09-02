@@ -29,58 +29,56 @@ const RoomsAndSuites = ({ loading, hotels, navigate }) => {
       </div>
 
       {loading ? (
-        <div className="loader">Loading rooms...</div>
+        <div className="loader">Loading properties...</div>
       ) : (
         <div className="rooms-grid">
-          {hotels.map((room, idx) => (
+          {hotels.map((hotel, idx) => (
             <div 
               className="room-card" 
-              key={room.id || idx}
-              onClick={() => navigate(`/hotels/${room.id}`)}
+              key={hotel.id || idx}
+              onClick={() => navigate(`/hotels/${hotel.id}`)}
             >
               <div className="room-img-wrapper">
                 <img 
-                  src={room.imageUrl || fallbackImages[idx % fallbackImages.length]} 
-                  alt={room.name} 
+                  src={hotel.imageUrl || fallbackImages[idx % fallbackImages.length]} 
+                  alt={hotel.name} 
                   className="room-img"
                 />
-                {/* Optional play button for first few to match design visually */}
                 {idx === 0 && (
                   <div className="play-btn-overlay">
                     <Play size={24} fill="white" stroke="white" />
                   </div>
                 )}
                 <div className="room-badge">
-                  {idx % 2 === 0 ? 'Luxury Room' : 'Luxury Suites'}
+                  {idx % 2 === 0 ? 'Featured' : 'Premium'}
                 </div>
               </div>
               
               <div className="room-content">
                 <div className="room-price-rating">
-                  <div className="room-price">
-                    <span className="price-amount">${room.base_price || 150}</span>
-                    <span className="price-period">/night</span>
+                  <div className="room-city">
+                    <span className="city-text">{hotel.city}</span>
                   </div>
                   <div className="room-rating">
                     <Star size={16} fill="#d89b65" color="#d89b65" />
-                    <span>{room.rating || '4.9'}</span>
+                    <span>Top Rated</span>
                   </div>
                 </div>
                 
-                <h3 className="room-name">{room.name || 'Standard Rooms'}</h3>
+                <h3 className="room-name">{hotel.name}</h3>
                 
                 <div className="room-specs">
                   <div className="spec">
-                    <BedDouble size={16} color="#245852" />
-                    <span>{room.beds || 1} Bed</span>
+                    <Square size={16} color="#d89b65" />
+                    <span className="spec-text">
+                      {hotel.address}
+                    </span>
                   </div>
                   <div className="spec">
-                    <Bath size={16} color="#d89b65" />
-                    <span>{room.baths || 1} Bath</span>
-                  </div>
-                  <div className="spec">
-                    <Square size={16} color="#245852" />
-                    <span>{room.sqft || 300} sqft</span>
+                    <BedDouble size={16} color="#d89b65" />
+                    <span className="spec-text">
+                      {hotel.amenities || "Luxury Accommodations"}
+                    </span>
                   </div>
                 </div>
               </div>

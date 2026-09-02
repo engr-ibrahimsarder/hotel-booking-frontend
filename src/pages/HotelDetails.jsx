@@ -1,28 +1,77 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { fetchHotelDetails, fetchRoomsByHotel, createBooking, createPayment, fetchBookingsByHotel, fetchAllBookings, initiateSSLCommerz } from '../services/api';
-import { MapPin, Star, Wifi, Coffee, Car, Wind } from 'lucide-react';
+import { 
+  useFetchHotelDetailsQuery, 
+  useFetchRoomsQuery, 
+  useFetchHotelBookingsQuery,
+  useCreateBookingMutation,
+  useProcessPaymentMutation 
+} from '../services/apiSlice';
+import axios from 'axios';
+import { MapPin, Star, Wifi, Coffee, Car, Wind, BedDouble, Users, Maximize } from 'lucide-react';
 import './HotelDetails.css';
+
+const roomFallbackImages = [
+  "https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+  "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+];
 
 const HotelDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [hotel, setHotel] = useState(null);
-  const [rooms, setRooms] = useState([]);
-  const [hotelBookings, setHotelBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  const { data: hotelRes, isLoading: loadingHotel, error: hotelErr } = useFetchHotelDetailsQuery(id);
+  const { data: roomsRes, isLoading: loadingRooms } = useFetchRoomsQuery(id);
+  const { data: bookingsRes } = useFetchHotelBookingsQuery(id, { skip: !id });
+
+  const [createBooking, { isLoading: bookingLoading }] = useCreateBookingMutation();
+  const [createPayment] = useProcessPaymentMutation();
 
   // Booking states
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
+  const [selectedRoomType, setSelectedRoomType] = useState(''); // New state
   const [selectedRoom, setSelectedRoom] = useState('');
-  const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingMessage, setBookingMessage] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('sslcommerz');
 
   const isLoggedIn = !!localStorage.getItem('token');
+  
+  const hotel = (hotelRes?.data || hotelRes) || null;
+  const rooms = (roomsRes?.data || roomsRes)?.length ? (roomsRes?.data || roomsRes) : [];
+  const hotelBookings = bookingsRes?.data || bookingsRes || [];
+
   const selectedRoomData = rooms.find(r => r.id === parseInt(selectedRoom));
+
+  // Group rooms by type for the new UI
+  const roomAggregates = rooms.reduce((acc, room) => {
+    const type = room.room_type_name || 'Premium Suite';
+    if (!acc[type]) {
+      acc[type] = {
+        name: type,
+        description: room.room_type_description || 'Experience comfort and luxury in this beautifully designed suite.',
+        total: 0,
+        available: 0,
+        booked: 0,
+        floors: new Set(),
+        price: room.base_price,
+        sampleRoomId: room.id,
+        availableRooms: [] // Collect specific available rooms
+      };
+    }
+    acc[type].total++;
+    if (room.status === 'available') {
+      acc[type].available++;
+      acc[type].availableRooms.push(room);
+    }
+    if (room.status === 'booked' || room.status === 'maintenance') acc[type].booked++;
+    if (room.floor_number) acc[type].floors.add(room.floor_number);
+    return acc;
+  }, {});
+  const aggregatedRooms = Object.values(roomAggregates);
 
   const calculateDays = () => {
     if (!checkIn || !checkOut) return 0;
@@ -77,8 +126,6 @@ const HotelDetails = () => {
       console.log('Using default userId 1');
     }
 
-    setBookingLoading(true);
-    
     const bookingData = {
       customer_id: userId,
       hotel_id: parseInt(id),
@@ -91,34 +138,35 @@ const HotelDetails = () => {
     };
 
     try {
-      const bookingRes = await createBooking(bookingData);
+      const bookingRes = await createBooking(bookingData).unwrap();
       
       if (paymentMethod === 'sslcommerz') {
-        const userStr = localStorage.getItem('user');
+        const userStr = localStorage.getItem('user_info');
         const userObj = userStr ? JSON.parse(userStr) : {};
         toast.info("🌐 Redirecting to SSLCommerz Secure Payment Gateway...");
-        const sslRes = await initiateSSLCommerz({
-          booking_id: bookingRes.data?.bookingId || 1,
+        
+        // Manual axios call for SSLCommerz since it's an external redirect
+        const sslRes = await axios.post('http://localhost:5000/api/payments/initiate-sslcommerz', {
+          booking_id: bookingRes.data?.bookingId || bookingRes.bookingId || 1,
           amount: calculateTotal(),
           customer_name: userObj.name || 'VIP Guest',
           customer_email: userObj.email || 'guest@example.com',
           customer_phone: userObj.phone || '01700000000',
           customer_address: userObj.address || 'Dhaka, Bangladesh'
-        });
+        }, { headers: { Authorization: `Bearer ${token}` } });
+        
         if (sslRes.data?.url) {
           window.location.href = sslRes.data.url;
           return;
         }
       }
 
-      const paymentData = {
-        booking_id: bookingRes.data.bookingId,
+      await createPayment({
+        booking_id: bookingRes.data?.bookingId || bookingRes.bookingId,
         amount: calculateTotal(),
         payment_method: paymentMethod,
         payment_status: 'successful'
-      };
-      
-      await createPayment(paymentData);
+      }).unwrap();
       
       const successMsg = 'Booking confirmed successfully! Redirecting to dashboard...';
       setBookingMessage(successMsg);
@@ -136,55 +184,13 @@ const HotelDetails = () => {
         navigate('/dashboard');
       }, 1500);
     } catch (err) {
-      const errMsg = err.response?.data?.error || err.response?.data?.message || 'Failed to create booking or payment.';
+      const errMsg = err?.data?.error || err?.data?.message || err?.message || 'Failed to create booking or payment.';
       setBookingMessage(`❌ ${errMsg}`);
       toast.error(errMsg);
-      console.error(err);
-    } finally {
-      setBookingLoading(false);
     }
   };
 
   useEffect(() => {
-    const loadHotelData = async () => {
-      try {
-        const hotelRes = await fetchHotelDetails(id);
-        const roomsRes = await fetchRoomsByHotel(id);
-        
-        setHotel(hotelRes.data.data || hotelRes.data);
-        setRooms(roomsRes.data.data || roomsRes.data || []);
-      } catch (err) {
-        console.error("Failed to fetch hotel details, using dummy data.", err);
-        setHotel({
-          id,
-          name: "Grand Plaza Hotel",
-          city: "New York",
-          address: "123 5th Ave",
-          description: "A luxury hotel in the heart of NYC with stunning views and premium amenities. Experience world-class service and unparalleled comfort.",
-          imageUrl: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"
-        });
-        setRooms([
-          { id: 1, type: "Deluxe Room", base_price: 150, status: "available" },
-          { id: 2, type: "Executive Suite", base_price: 300, status: "available" }
-        ]);
-      }
-
-      try {
-        const bRes = await fetchBookingsByHotel(id);
-        setHotelBookings(bRes.data || []);
-      } catch (bErr) {
-        try {
-          const allRes = await fetchAllBookings();
-          const all = allRes.data || [];
-          setHotelBookings(all.filter(b => parseInt(b.hotel_id) === parseInt(id)));
-        } catch (e) {}
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadHotelData();
-
     // Restore selected dates and room if returning from login redirection
     const savedBooking = localStorage.getItem('pendingBooking');
     const token = localStorage.getItem('token');
@@ -229,7 +235,7 @@ const HotelDetails = () => {
 
   const conflict = getRoomDateConflict();
 
-  if (loading) return <div className="loader">Loading hotel details...</div>;
+  if (loadingHotel) return <div className="loader">Loading luxury details...</div>;
   if (!hotel) return <div className="loader">Hotel not found.</div>;
 
   return (
@@ -264,30 +270,142 @@ const HotelDetails = () => {
           </div>
           
           <div className="hotel-about">
-            <h2>About this hotel</h2>
+            <h2>About this property</h2>
             <p>{hotel.description}</p>
           </div>
+
+          {/* Detailed Rooms Section */}
+          {aggregatedRooms.length > 0 && (
+            <div className="hotel-room-types">
+              <h2>Room Availability & Types</h2>
+              <div className="room-types-grid">
+                {aggregatedRooms.map((rt, idx) => (
+                  <div 
+                    key={idx} 
+                    className={`room-type-card glass-panel ${selectedRoomType === rt.name ? 'active-type' : ''}`} 
+                    onClick={() => {
+                      setSelectedRoomType(rt.name);
+                      setSelectedRoom(''); // Clear specific room when changing type
+                    }}
+                  >
+                    <div className="room-type-img-wrapper">
+                      <img src={roomFallbackImages[idx % roomFallbackImages.length]} alt={rt.name} className="room-type-img" />
+                      <div className="room-type-badge">Premium</div>
+                    </div>
+                    
+                    <div className="room-type-content">
+                      <div className="room-type-header">
+                        <h3>{rt.name}</h3>
+                        <span className="room-type-price">${rt.price}<small>/night</small></span>
+                      </div>
+                      
+                      <div className="room-type-meta">
+                        <span className="meta-item"><BedDouble size={14} /> King Bed</span>
+                        <span className="meta-item"><Users size={14} /> 2 Guests</span>
+                        <span className="meta-item"><Maximize size={14} /> 45m²</span>
+                      </div>
+                      
+                      <p className="room-type-desc">{rt.description}</p>
+                    
+                    <div className="room-stats">
+                      <div className="stat-item">
+                        <span className="stat-val">{rt.total}</span>
+                        <span className="stat-label">Total Rooms</span>
+                      </div>
+                      <div className="stat-item">
+                        <span className="stat-val">{Array.from(rt.floors).join(', ') || 'Various'}</span>
+                        <span className="stat-label">Floors</span>
+                      </div>
+                    </div>
+                    
+                    <div className="room-availability">
+                      <div className="avail-bar">
+                        <div className="avail-fill" style={{ width: `${(rt.available / rt.total) * 100}%` }}></div>
+                        <div className="booked-fill" style={{ width: `${(rt.booked / rt.total) * 100}%` }}></div>
+                      </div>
+                      <div className="avail-labels">
+                        <span className="avail-text">{rt.available} Available</span>
+                        <span className="booked-text">{rt.booked} Booked</span>
+                      </div>
+                    </div>
+                    
+                    <button 
+                      className={`btn ${selectedRoomType === rt.name ? 'btn-primary' : 'btn-outline'} select-room-btn`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedRoomType(rt.name);
+                        setSelectedRoom('');
+                      }}
+                    >
+                      {selectedRoomType === rt.name ? 'Type Selected' : 'View Available Rooms'}
+                    </button>
+                  </div>
+                </div>
+                ))}
+              </div>
+              
+              {/* Specific Room Selection Matrix */}
+              {selectedRoomType && (
+                <div className="specific-room-selector slide-in">
+                  <h3>Select Your Specific Room <span>({selectedRoomType})</span></h3>
+                  <div className="floor-matrix">
+                    {(() => {
+                      const selectedTypeData = aggregatedRooms.find(r => r.name === selectedRoomType);
+                      if (!selectedTypeData || selectedTypeData.availableRooms.length === 0) {
+                        return <p className="no-rooms-msg">No rooms currently available for this type.</p>;
+                      }
+                      
+                      // Group available rooms by floor
+                      const roomsByFloor = selectedTypeData.availableRooms.reduce((acc, r) => {
+                        const fl = r.floor_number || 'Unknown';
+                        if (!acc[fl]) acc[fl] = [];
+                        acc[fl].push(r);
+                        return acc;
+                      }, {});
+                      
+                      return Object.entries(roomsByFloor).map(([floor, fRooms]) => (
+                        <div key={floor} className="floor-row">
+                          <div className="floor-label">Floor {floor}</div>
+                          <div className="room-pills">
+                            {fRooms.map(r => (
+                              <button
+                                key={r.id}
+                                className={`room-pill ${selectedRoom === String(r.id) ? 'selected-pill' : ''}`}
+                                onClick={() => setSelectedRoom(String(r.id))}
+                              >
+                                {r.room_number}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="hotel-booking-section glass-panel">
-          <h2>Book a Room</h2>
+          <h2>Reserve Your Stay</h2>
           
           <form onSubmit={handleBooking} className="booking-form">
             <div className="form-group">
-              <label>Check In</label>
+              <label>Check In Date</label>
               <input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} required={isLoggedIn} />
             </div>
             <div className="form-group">
-              <label>Check Out</label>
+              <label>Check Out Date</label>
               <input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} required={isLoggedIn} />
             </div>
             <div className="form-group">
-              <label>Room Type</label>
+              <label>Select Suite / Room</label>
               <select value={selectedRoom} onChange={e => setSelectedRoom(e.target.value)} required={isLoggedIn}>
-                <option value="">Select a room</option>
+                <option value="">Choose a room type</option>
                 {rooms.map(room => (
                   <option key={room.id} value={room.id}>
-                    {room.type} - ${room.base_price || room.price}/night
+                    {room.type || room.name} - ${room.base_price || room.price}/night
                   </option>
                 ))}
               </select>
@@ -310,7 +428,7 @@ const HotelDetails = () => {
                   <span>${calculateTotal()}</span>
                 </div>
                 <div className="price-row total">
-                  <span>Total</span>
+                  <span>Total Payable</span>
                   <span>${calculateTotal()}</span>
                 </div>
               </div>
@@ -331,7 +449,7 @@ const HotelDetails = () => {
               onClick={!isLoggedIn ? handleLoginRedirect : undefined}
               disabled={bookingLoading || (isLoggedIn && (!selectedRoom || !!conflict))}
             >
-              {bookingLoading ? 'Processing...' : (isLoggedIn ? 'Confirm Booking' : 'Login to Book Room')}
+              {bookingLoading ? 'Processing Reservation...' : (isLoggedIn ? 'Confirm Booking' : 'Login to Book Room')}
             </button>
           </form>
         </div>

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { registerUser } from '../services/api';
+import { useRegisterUserMutation } from '../services/apiSlice';
 import './Auth.css';
 
 const Register = () => {
   const [formData, setFormData] = useState({ name: '', email: '', password: '', phone: '' });
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [registerUser, { isLoading: loading }] = useRegisterUserMutation();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -16,36 +15,25 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
-    
     try {
-      const res = await registerUser(formData);
+      const res = await registerUser(formData).unwrap();
       if (res.data && res.data.token) {
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('role', res.data.user?.role || 'customer');
         if (res.data.user) {
-          localStorage.setItem('user_id', res.data.user.id || 1);
+          localStorage.setItem('user_id', res.data.user.id);
           localStorage.setItem('user_info', JSON.stringify(res.data.user));
         }
-      } else {
-        const fallbackToken = btoa(`1:${formData.email}`);
-        localStorage.setItem('token', fallbackToken);
-        localStorage.setItem('role', 'customer');
-        localStorage.setItem('user_info', JSON.stringify({ name: formData.name || 'New User', email: formData.email, role: 'customer' }));
       }
-      const redirectUrl = localStorage.getItem('redirectAfterLogin') || '/dashboard';
+      
+      const redirectUrl = localStorage.getItem('redirectAfterLogin') || '/';
       localStorage.removeItem('redirectAfterLogin');
       toast.success('🎉 Account created successfully! Welcome to Luxora.');
       setTimeout(() => {
-        window.location.href = redirectUrl;
+        navigate(redirectUrl);
       }, 700);
     } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setLoading(false);
+      toast.error(err?.data?.message || 'Registration failed. Please try again.');
     }
   };
 
@@ -57,7 +45,7 @@ const Register = () => {
           <p>Join Luxora to start booking</p>
         </div>
         
-        {error && <div className="auth-error">{error}</div>}
+
         
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">

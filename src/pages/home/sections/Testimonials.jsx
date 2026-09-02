@@ -35,25 +35,7 @@ const Testimonials = () => {
     loadData();
   }, []);
 
-  // Fallback data if backend is empty
-  const displayReviews = reviews.length > 0 ? reviews : [
-    {
-      id: 'demo1',
-      rating: 5,
-      comment: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.',
-      title: 'Professional and Friendly!',
-      demoName: 'Jenny Wilson',
-      demoAvatar: 'https://picsum.photos/seed/jenny/100/100'
-    },
-    {
-      id: 'demo2',
-      rating: 5,
-      comment: 'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.',
-      title: 'Excellent Hospitality!',
-      demoName: 'Bessie Cooper',
-      demoAvatar: 'https://picsum.photos/seed/bessie/100/100'
-    }
-  ];
+  const displayReviews = reviews;
 
   return (
     <section className="testimonials-section">

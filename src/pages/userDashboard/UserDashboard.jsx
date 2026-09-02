@@ -35,7 +35,7 @@ import {
   X,
   PhoneCall
 } from 'lucide-react';
-import { fetchUserBookings, fetchUserDetails, fetchHotels, updateUserProfile, updateBooking } from '../../services/api';
+import { useGetMyProfileQuery, useFetchMyBookingsQuery, useFetchHotelsQuery, useUpdateMyProfileMutation, useUpdateBookingStatusMutation, useFetchMyNotificationsQuery, useFetchRewardBalanceQuery } from '../../services/apiSlice';
 import './UserDashboard.css';
 
 const WhatsAppLogo = ({ size = 28 }) => (
@@ -47,6 +47,13 @@ const WhatsAppLogo = ({ size = 28 }) => (
 
 const UserDashboard = () => {
   const navigate = useNavigate();
+
+  const { data: profileRes, isLoading: profileLoading } = useGetMyProfileQuery();
+  const { data: bookingsRes, isLoading: bookingsLoading } = useFetchMyBookingsQuery();
+  const { data: hotelsRes, isLoading: hotelsLoading } = useFetchHotelsQuery();
+  const [updateProfileMutation] = useUpdateMyProfileMutation();
+  const { data: notificationsRes } = useFetchMyNotificationsQuery();
+  const { data: rewardRes } = useFetchRewardBalanceQuery();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -68,8 +75,11 @@ const UserDashboard = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [packageSort, setPackageSort] = useState('Latest');
   const [bookingFilter, setBookingFilter] = useState('All');
-  const [unreadNotifications, setUnreadNotifications] = useState(3);
   const [showNotificationPopup, setShowNotificationPopup] = useState(false);
+  const [selectedBookingPkg, setSelectedBookingPkg] = useState(null);
+  const [pointsToRedeem, setPointsToRedeem] = useState(0);
+  const notifications = notificationsRes?.data || [];
+  const unreadNotifications = notifications.filter(n => !n.is_read).length;
   const [actionMessage, setActionMessage] = useState('');
   const [showWhatsAppWidget, setShowWhatsAppWidget] = useState(false);
   const [whatsAppMsg, setWhatsAppMsg] = useState('');
@@ -88,196 +98,35 @@ const UserDashboard = () => {
 
   // Editable user state for settings
   const [userInfo, setUserInfo] = useState({
-    name: "Darlene Robertson",
-    email: "darlene.robertson@example.com",
-    phone: "+1 415 829 3991",
-    address: "Dhaka, Bangladesh",
-    zipCode: "1000",
-    country: "Bangladesh",
-    role: "VIP Platinum Voyager",
-    passport: "B-99428172",
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
+    zipCode: "",
+    country: "",
+    role: "CUSTOMER",
+    passport: "",
     currency: "USD ($)",
     notificationsEnabled: true
   });
 
-  // Rich fallback hotel bookings data matching design
-  const defaultBookings = [
-    {
-      id: "LX-8920",
-      hotelName: "Grand Lotus Beachfront Resort",
-      roomType: "Oceanfront Luxury Villa",
-      checkIn: "Apr 16, 2026",
-      checkOut: "Apr 20, 2026",
-      nights: "4 Nights",
-      guests: "2 Adults",
-      location: "Cox's Bazar, Bangladesh",
-      amount: 1200,
-      status: "Completed"
-    },
-    {
-      id: "LX-3310",
-      hotelName: "Royal Grand Palace Hotel",
-      roomType: "Presidential Infinity Suite",
-      checkIn: "Apr 25, 2026",
-      checkOut: "Apr 28, 2026",
-      nights: "3 Nights",
-      guests: "2 Adults, 1 Child",
-      location: "Sylhet Tea Resort, Bangladesh",
-      amount: 850,
-      status: "Booked"
-    },
-    {
-      id: "LX-5512",
-      hotelName: "Radisson Blu Water Garden",
-      roomType: "Executive Horizon Room",
-      checkIn: "May 10, 2026",
-      checkOut: "May 14, 2026",
-      nights: "4 Nights",
-      guests: "2 Adults",
-      location: "Dhaka, Bangladesh",
-      amount: 1100,
-      status: "Booked"
-    },
-    {
-      id: "LX-7704",
-      hotelName: "Santorini Cliffside Spa Resort",
-      roomType: "Aegean Sunset Suite",
-      checkIn: "Feb 14, 2026",
-      checkOut: "Feb 18, 2026",
-      nights: "4 Nights",
-      guests: "2 Adults",
-      location: "Santorini, Greece",
-      amount: 2800,
-      status: "Cancelled"
-    },
-    {
-      id: "LX-9918",
-      hotelName: "Kyoto Zen Garden Pavilion",
-      roomType: "Tatami Royal Villa",
-      checkIn: "Jan 10, 2026",
-      checkOut: "Jan 15, 2026",
-      nights: "5 Nights",
-      guests: "2 Adults",
-      location: "Kyoto, Japan",
-      amount: 3200,
-      status: "Completed"
-    }
-  ];
-
-  const [bookingsList, setBookingsList] = useState(defaultBookings);
-
-  // Recommended Luxury Hotels data (Stateful for Backend API connection)
-  const [allTravelPackages, setAllTravelPackages] = useState([
-    {
-      id: 101,
-      title: "Grand Palace Hotel & Resort, BD",
-      duration: "Dhaka • Executive VIP Suite & Spa",
-      price: 320,
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-      category: "Popular"
-    },
-    {
-      id: 102,
-      title: "Sea Pearl Beachfront Spa Resort",
-      duration: "Cox's Bazar • Royal Ocean View Suite",
-      price: 280,
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-      category: "Latest"
-    },
-    {
-      id: 103,
-      title: "DuSai Tea Valley Retreat & Spa",
-      duration: "Sreemangal • Private Luxury Villa",
-      price: 250,
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-      category: "Featured"
-    },
-    {
-      id: 104,
-      title: "The Westin Presidential Enclave",
-      duration: "Gulshan • Club VIP Sanctuary",
-      price: 380,
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-      category: "Popular"
-    },
-    {
-      id: 105,
-      title: "InterContinental Heritage Resort",
-      duration: "Minto Road • Grand Skyline Suite",
-      price: 350,
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1526392060635-9d6019884377?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-      category: "Featured"
-    },
-    {
-      id: 106,
-      title: "Radisson Blu Water Garden Spa",
-      duration: "Airport Road • Deluxe Oasis Suite",
-      price: 310,
-      rating: 4.7,
-      image: "https://images.unsplash.com/photo-1540541338287-41700207dee6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-      category: "Latest"
-    }
-  ]);
-
-  // Dynamic Hotel State from Backend
-  const [topHotels, setTopHotels] = useState([
-    { id: 1, name: "Grand Luxe Presidential Resort", city: "Dhaka, BD", rating: 4.9, price: 420, popularity: 94, image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
-    { id: 2, name: "Sea Pearl Beach Spa Hotel", city: "Cox's Bazar", rating: 4.8, price: 350, popularity: 88, image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" },
-    { id: 3, name: "Sylhet Tea Estate Retreat", city: "Sreemangal", rating: 4.7, price: 280, popularity: 82, image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" }
-  ]);
-
-  const upcomingTrips = [
-    {
-      id: "t1",
-      title: "Cusco and Machu Picchu, Peru",
-      dates: "16 - 19 Apr 2026",
-      guests: 8,
-      image: "https://images.unsplash.com/photo-1526392060635-9d6019884377?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-    },
-    {
-      id: "t2",
-      title: "Santorini Luxury Suites, Greece",
-      dates: "6 - 11 May 2026",
-      guests: 8,
-      image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-    },
-    {
-      id: "t3",
-      title: "Kyoto Imperial Resort, Japan",
-      dates: "6 - 11 Jun 2026",
-      guests: 8,
-      image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-    }
-  ];
-
-  const recentActivities = [
-    {
-      id: "a1",
-      type: "update",
-      text: "Bill Trevor (admin) updated the \"Kyoto Imperial Resort\" suite package",
-      time: "12:30 PM",
-      icon: <UserIcon size={16} />
-    },
-    {
-      id: "a2",
-      type: "message",
-      text: "Customer service responded to an inquiry from Sara Nguyen",
-      time: "12:30 PM",
-      icon: <MessageSquare size={16} />
-    },
-    {
-      id: "a3",
-      type: "payment",
-      text: "Alex Rivera's payment was received for hotel booking code LX-3310",
-      time: "12:30 PM",
-      icon: <DollarSign size={16} />
-    }
-  ];
+  const [bookingsList, setBookingsList] = useState([]);
+  const [allTravelPackages, setAllTravelPackages] = useState([]);
+  const [topHotels, setTopHotels] = useState([]);
+  const upcomingTrips = bookingsList.filter(b => b.status === 'Booked' || b.status === 'Confirmed').slice(0, 3).map(b => ({
+    id: b.id,
+    title: b.hotelName,
+    dates: `${b.checkIn} - ${b.checkOut}`,
+    guests: b.guests,
+    image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
+  }));
+  const recentActivities = bookingsList.slice(0, 3).map(b => ({
+    id: `act_${b.id}`,
+    type: "update",
+    text: `Booking ${b.status} for ${b.hotelName}`,
+    time: "Recent",
+    icon: <CheckCircle2 size={16} />
+  }));
 
   useEffect(() => {
     // Check authentication
@@ -316,97 +165,81 @@ const UserDashboard = () => {
         // use fallback
       }
 
-      // Fetch User Profile from Backend
-      fetchUserDetails(userId).then(res => {
-        if (res.data && res.data.name) {
-          const u = res.data;
-          setUserInfo(prev => ({
-            ...prev,
-            name: u.name || prev.name,
-            email: u.email || prev.email,
-            phone: u.phone || prev.phone || "+880 1700-000000",
-            address: u.address || prev.address || "Dhaka, Bangladesh",
-            zipCode: u.zip_code || prev.zipCode || "1000",
-            country: u.country || prev.country || "Bangladesh",
-            role: (u.role || "customer").toUpperCase() + " VOYAGER"
-          }));
-          localStorage.setItem('user_info', JSON.stringify(u));
-        }
-      }).catch(err => console.log("Profile load using local storage/default values", err));
+      // Set RTK Query Data to Local State
+      if (profileRes?.data || profileRes) {
+        const u = profileRes?.data || profileRes;
+        setUserInfo(prev => ({
+          ...prev,
+          name: u.name || prev.name,
+          email: u.email || prev.email,
+          phone: u.phone || prev.phone || "+880 1700-000000",
+          address: u.address || prev.address || "Dhaka, Bangladesh",
+          zipCode: u.zip_code || prev.zipCode || "1000",
+          country: u.country || prev.country || "Bangladesh",
+          role: (u.role || "customer").toUpperCase() + " VOYAGER"
+        }));
+      }
 
-      // Fetch Hotels & User Bookings simultaneously from Backend Database
-      Promise.all([
-        fetchHotels().catch(() => ({ data: { data: [] } })),
-        fetchUserBookings(userId).catch(() => ({ data: [] }))
-      ]).then(([hotelsRes, bookingsRes]) => {
-        const apiHotels = hotelsRes.data?.data || hotelsRes.data;
-        let hotelsMap = [];
+      const apiHotels = hotelsRes?.data || hotelsRes;
+      let hotelsMap = [];
+      if (Array.isArray(apiHotels) && apiHotels.length > 0) {
+        hotelsMap = apiHotels;
+        const mappedPackages = apiHotels.map((h, idx) => ({
+          id: h.id || (200 + idx),
+          hotelId: h.id,
+          title: h.name || "Luxora VIP Hotel Resort",
+          duration: `${h.city || 'Luxury Resort'} • ${h.room_type || 'Executive VIP Suite'}`,
+          price: Number(h.price || h.min_price || 350),
+          rating: Number(h.rating || 4.8),
+          image: h.image_url || h.image || "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          category: idx % 2 === 0 ? "Popular" : "Latest"
+        }));
+        setAllTravelPackages(mappedPackages);
 
-        if (Array.isArray(apiHotels) && apiHotels.length > 0) {
-          hotelsMap = apiHotels;
-          const mappedPackages = apiHotels.map((h, idx) => ({
-            id: h.id || (200 + idx),
-            hotelId: h.id,
-            title: h.name || "Luxora VIP Hotel Resort",
-            duration: `${h.city || 'Luxury Resort'} • ${h.room_type || 'Executive VIP Suite'}`,
+        const sortedHotels = [...apiHotels]
+          .sort((a, b) => Number(b.rating || 4.5) - Number(a.rating || 4.5))
+          .slice(0, 3)
+          .map((h, idx) => ({
+            id: h.id || idx + 10,
+            name: h.name || "Luxora VIP Hotel Suite",
+            city: h.city || "Prime Enclave",
+            rating: Number(h.rating || (4.9 - idx * 0.1)).toFixed(1),
             price: Number(h.price || h.min_price || 350),
-            rating: Number(h.rating || 4.8),
-            image: h.image_url || h.image || "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-            category: idx % 2 === 0 ? "Popular" : "Latest"
+            popularity: idx === 0 ? 94 : (idx === 1 ? 88 : 79),
+            image: h.image_url || h.image || "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
           }));
-          setAllTravelPackages(mappedPackages);
+        if (sortedHotels.length > 0) setTopHotels(sortedHotels);
+      }
 
-          // Populate Top Featured Hotels from Backend Database
-          const sortedHotels = [...apiHotels]
-            .sort((a, b) => Number(b.rating || 4.5) - Number(a.rating || 4.5))
-            .slice(0, 3)
-            .map((h, idx) => ({
-              id: h.id || idx + 10,
-              name: h.name || "Luxora VIP Hotel Suite",
-              city: h.city || "Prime Enclave",
-              rating: Number(h.rating || (4.9 - idx * 0.1)).toFixed(1),
-              price: Number(h.price || h.min_price || 350),
-              popularity: idx === 0 ? 94 : (idx === 1 ? 88 : 79),
-              image: h.image_url || h.image || "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-            }));
-          if (sortedHotels.length > 0) {
-            setTopHotels(sortedHotels);
-          }
-        }
+      const apiBookings = bookingsRes?.data || bookingsRes;
+      if (Array.isArray(apiBookings) && apiBookings.length > 0) {
+        const mappedBookings = apiBookings.map(b => {
+          const matchedHotel = hotelsMap.find(h => h.id == b.hotel_id);
+          const hotelName = matchedHotel ? matchedHotel.name : (b.hotel_name || `Luxora Hotel Property #${b.hotel_id || '101'}`);
+          const location = matchedHotel ? `${matchedHotel.city || 'Resort'}, ${matchedHotel.address || 'VIP Enclave'}` : (b.location || "Luxora Destination");
+          const checkInDate = new Date(b.check_in || b.check_in_date || "2026-05-15");
+          const checkOutDate = new Date(b.check_out || b.check_out_date || "2026-05-18");
+          const diffTime = Math.abs(checkOutDate - checkInDate);
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
 
-        const apiBookings = bookingsRes.data?.data || bookingsRes.data;
-        if (Array.isArray(apiBookings) && apiBookings.length > 0) {
-          const mappedBookings = apiBookings.map(b => {
-            const matchedHotel = hotelsMap.find(h => h.id == b.hotel_id);
-            const hotelName = matchedHotel ? matchedHotel.name : (b.hotel_name || `Luxora Hotel Property #${b.hotel_id || '101'}`);
-            const location = matchedHotel ? `${matchedHotel.city || 'Resort'}, ${matchedHotel.address || 'VIP Enclave'}` : (b.location || "Luxora Destination");
-            
-            const checkInDate = new Date(b.check_in || b.check_in_date || "2026-05-15");
-            const checkOutDate = new Date(b.check_out || b.check_out_date || "2026-05-18");
-            const diffTime = Math.abs(checkOutDate - checkInDate);
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
-
-            return {
-              id: `LX-${b.id || Math.floor(Math.random() * 9000 + 1000)}`,
-              realBookingId: b.id,
-              hotelName: hotelName,
-              roomType: b.room_type || `Executive Suite #${b.room_id || 'Deluxe'}`,
-              checkIn: checkInDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-              checkOut: checkOutDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-              nights: `${diffDays} Night${diffDays > 1 ? 's' : ''}`,
-              guests: `${b.guests || '2'} Adults`,
-              location: location,
-              amount: Number(b.net_payable || b.total_amount || b.total_price || 950),
-              status: (b.status || b.booking_status || "Confirmed").replace(/^\w/, c => c.toUpperCase())
-            };
-          });
-          setBookingsList(mappedBookings);
-        }
-      }).catch(err => {
-        console.log("Using fallback hotel bookings & packages data", err);
-      });
+          return {
+            id: `LX-${b.id || Math.floor(Math.random() * 9000 + 1000)}`,
+            realBookingId: b.id,
+            hotelName: hotelName,
+            roomType: b.room_type || `Executive Suite #${b.room_id || 'Deluxe'}`,
+            checkIn: checkInDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            checkOut: checkOutDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            nights: `${diffDays} Night${diffDays > 1 ? 's' : ''}`,
+            guests: `${b.guests || '2'} Adults`,
+            location: location,
+            amount: Number(b.net_payable || b.total_amount || b.total_price || 950),
+            status: (b.status || b.booking_status || "Confirmed").replace(/^\w/, c => c.toUpperCase())
+          };
+        });
+        setBookingsList(mappedBookings);
+      }
     }
-  }, [navigate]);
+  }, [navigate, profileRes, bookingsRes, hotelsRes]);
 
   // Filtered packages based on search query and tab/sort
   const filteredPackages = allTravelPackages.filter(pkg => 
@@ -451,18 +284,8 @@ const UserDashboard = () => {
 
   const handleProfileSave = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem('token');
-    let userId = localStorage.getItem('user_id') || 1;
-    if (token) {
-      try {
-        const decoded = atob(token);
-        const parsedId = decoded.split(':')[0];
-        if (parsedId && !isNaN(parsedId)) userId = parsedId;
-      } catch (err) {}
-    }
-
     try {
-      const res = await updateUserProfile(userId, {
+      const res = await updateProfileMutation({
         name: userInfo.name,
         email: userInfo.email,
         phone: userInfo.phone,
@@ -470,14 +293,10 @@ const UserDashboard = () => {
         zip_code: userInfo.zipCode,
         country: userInfo.country,
         role: 'customer'
-      });
-      if (res.data && res.data.user) {
-        localStorage.setItem('user_info', JSON.stringify(res.data.user));
-      } else {
-        try {
-          const current = JSON.parse(localStorage.getItem('user_info') || '{}');
-          localStorage.setItem('user_info', JSON.stringify({ ...current, name: userInfo.name, email: userInfo.email, phone: userInfo.phone, address: userInfo.address, zip_code: userInfo.zipCode, country: userInfo.country }));
-        } catch(err) {}
+      }).unwrap();
+      
+      if (res?.user || res?.data?.user) {
+        localStorage.setItem('user_info', JSON.stringify(res?.user || res?.data?.user));
       }
       showTemporaryNotice('Profile, address & country settings saved to database!');
     } catch (err) {
@@ -491,18 +310,23 @@ const UserDashboard = () => {
   };
 
   // Calculate Live Hotel Booking Statistics from Backend Bookings
-  const totalHotelBookings = bookingsList.length || 4;
-  const confirmedHotelBookings = bookingsList.filter(b => b.status.toLowerCase().includes('confirm') || b.status.toLowerCase().includes('active') || b.status.toLowerCase().includes('book')).length || Math.round(totalHotelBookings * 0.5);
-  const completedHotelBookings = bookingsList.filter(b => b.status.toLowerCase().includes('complete') || b.status.toLowerCase().includes('done')).length || Math.round(totalHotelBookings * 0.35);
-  const cancelledHotelBookings = bookingsList.filter(b => b.status.toLowerCase().includes('cancel')).length || Math.max(0, totalHotelBookings - confirmedHotelBookings - completedHotelBookings);
+  const totalHotelBookings = bookingsList.length;
+  const confirmedHotelBookings = bookingsList.filter(b => b.status.toLowerCase().includes('confirm') || b.status.toLowerCase().includes('active') || b.status.toLowerCase().includes('book')).length;
+  const completedHotelBookings = bookingsList.filter(b => b.status.toLowerCase().includes('complete') || b.status.toLowerCase().includes('done')).length;
+  const cancelledHotelBookings = bookingsList.filter(b => b.status.toLowerCase().includes('cancel')).length;
 
-  const confirmedPercent = Math.min(100, Math.round((confirmedHotelBookings / totalHotelBookings) * 100)) || 50;
-  const completedPercent = Math.min(100, Math.round((completedHotelBookings / totalHotelBookings) * 100)) || 35;
-  const cancelledPercent = Math.max(0, 100 - confirmedPercent - completedPercent);
+  const confirmedPercent = totalHotelBookings > 0 ? Math.min(100, Math.round((confirmedHotelBookings / totalHotelBookings) * 100)) : 0;
+  const completedPercent = totalHotelBookings > 0 ? Math.min(100, Math.round((completedHotelBookings / totalHotelBookings) * 100)) : 0;
+  const cancelledPercent = totalHotelBookings > 0 ? Math.max(0, 100 - confirmedPercent - completedPercent) : 0;
 
   const totalHotelSpent = bookingsList.reduce((acc, curr) => {
     return curr.status.toLowerCase() !== 'cancelled' ? acc + Number(curr.amount || 0) : acc;
-  }, 0) || 3650;
+  }, 0);
+
+  const rewardPoints = rewardRes?.data?.total_points || 0;
+  const isDiamond = rewardPoints >= 16000;
+  const pointsToNext = isDiamond ? 0 : (16000 - rewardPoints);
+  const rewardProgress = isDiamond ? 100 : Math.min(100, Math.round((rewardPoints / 16000) * 100));
 
   // Calendar month names & basic rendering logic
   const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -680,8 +504,11 @@ const UserDashboard = () => {
                   zIndex: 100
                 }}>
                   <h4 style={{ margin: '0 0 10px', fontSize: '0.9rem', color: 'var(--text-main)', borderBottom: '1px solid var(--border)', paddingBottom: '6px' }}>Notifications</h4>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '6px 0' }}>✅ Booking BL692F was confirmed.</p>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '6px 0' }}>🎉 You earned 500 reward points!</p>
+                  {notifications.length > 0 ? notifications.slice(0, 5).map(n => (
+                    <p key={n.id} style={{ fontSize: '0.8rem', color: n.is_read ? 'var(--text-muted)' : 'var(--text-main)', margin: '6px 0', fontWeight: n.is_read ? 'normal' : 'bold' }}>{n.message}</p>
+                  )) : (
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>No notifications</p>
+                  )}
                   <button 
                     style={{ width: '100%', marginTop: '8px', padding: '6px', fontSize: '0.75rem', background: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
                     onClick={() => setShowNotificationPopup(false)}
@@ -745,8 +572,13 @@ const UserDashboard = () => {
                         <MapPin size={14} color="#2563eb" /> {pkg.duration}
                       </div>
                       <div className="package-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>
-                        <div className="package-price" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#2563eb' }}>
-                          ${pkg.price.toLocaleString()}<span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}> / night</span>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <div className="package-price" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#2563eb' }}>
+                            ${pkg.price.toLocaleString()}<span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}> / night</span>
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: '#f59e0b', fontWeight: 700, marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Star size={12} fill="#f59e0b" /> Earn {Math.floor(pkg.price)} Points
+                          </div>
                         </div>
                         <button 
                           type="button"
@@ -754,8 +586,8 @@ const UserDashboard = () => {
                           style={{ padding: '0.6rem 1.25rem', borderRadius: '25px', fontWeight: 700, fontSize: '0.85rem', background: '#2563eb', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', boxShadow: '0 4px 12px rgba(37,99,235,0.25)', transition: 'background 0.2s' }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            showTemporaryNotice(`Initiated express reservation for ${pkg.title}!`);
-                            setTimeout(() => navigate('/hotels'), 1000);
+                            setSelectedBookingPkg(pkg);
+                            setPointsToRedeem(0);
                           }}
                         >
                           Book Suite &rarr;
@@ -1143,8 +975,8 @@ const UserDashboard = () => {
                     <BedDouble size={26} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: '1.2' }}>{totalHotelBookings * 3 || 12} Nights</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Room Stays</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: '1.2' }}>{totalHotelBookings} Stays</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Room Bookings</div>
                   </div>
                 </div>
 
@@ -1153,8 +985,8 @@ const UserDashboard = () => {
                     <DollarSign size={26} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981', lineHeight: '1.2' }}>${Math.round(totalHotelSpent / Math.max(1, totalHotelBookings)) || 310}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Avg. Daily Rate (ADR)</div>
+                    <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#10b981', lineHeight: '1.2' }}>${Math.round(totalHotelSpent / Math.max(1, totalHotelBookings))}</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Avg. Booking Rate</div>
                   </div>
                 </div>
 
@@ -1192,22 +1024,26 @@ const UserDashboard = () => {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '0.75rem' }}>
-                      <span style={{ fontSize: '2.8rem', fontWeight: 900, color: '#f59e0b', letterSpacing: '-0.5px' }}>14,500</span>
+                      <span style={{ fontSize: '2.8rem', fontWeight: 900, color: '#f59e0b', letterSpacing: '-0.5px' }}>{rewardPoints.toLocaleString()}</span>
                       <span style={{ color: 'var(--text-muted)', fontSize: '0.95rem', fontWeight: 600 }}>pts available</span>
                     </div>
 
                     <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: '0 0 1.5rem', lineHeight: '1.5' }}>
-                      You are only <strong style={{ color: 'var(--text-main)' }}>1,500 points</strong> away from unlocking <strong>Diamond Royalty Status</strong>—featuring complimentary access to private beachfront villas, welcome champagne & 24/7 butler services across all luxury hotels.
+                      {isDiamond ? (
+                        <span>Congratulations! You have unlocked <strong>Diamond Royalty Status</strong>—enjoy complimentary access to private beachfront villas, welcome champagne & 24/7 butler services!</span>
+                      ) : (
+                        <span>You are only <strong style={{ color: 'var(--text-main)' }}>{pointsToNext.toLocaleString()} points</strong> away from unlocking <strong>Diamond Royalty Status</strong>—featuring complimentary access to private beachfront villas, welcome champagne & 24/7 butler services.</span>
+                      )}
                     </p>
                   </div>
 
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                      <span>Platinum Tier (88%)</span>
+                      <span>Current Tier ({rewardProgress}%)</span>
                       <span style={{ color: '#f59e0b' }}>Diamond (16,000 pts)</span>
                     </div>
                     <div className="progress-track" style={{ height: '12px', background: 'rgba(0,0,0,0.2)', borderRadius: '8px', padding: '2px', overflow: 'hidden' }}>
-                      <div className="progress-fill" style={{ width: '88%', background: 'linear-gradient(90deg, #f59e0b, #ea580c)', borderRadius: '6px', boxShadow: '0 0 12px rgba(245, 158, 11, 0.5)' }}></div>
+                      <div className="progress-fill" style={{ width: `${rewardProgress}%`, background: 'linear-gradient(90deg, #f59e0b, #ea580c)', borderRadius: '6px', boxShadow: '0 0 12px rgba(245, 158, 11, 0.5)' }}></div>
                     </div>
                   </div>
                 </div>
@@ -1264,41 +1100,27 @@ const UserDashboard = () => {
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Historical room reservation invoices and seasonal occupancy savings</span>
                 </div>
                 <div style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.3)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.82rem', fontWeight: 700, color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  🎉 Saved $450 via VIP Member Discount
+                  🎉 Saved ${Math.round(totalHotelSpent * 0.15).toLocaleString()} via VIP Member Discount
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-                {[
-                  { month: 'March 2026', hotel: 'Grand Palace Hotel & Resort', nights: '3 Nights Suite', amount: 960, percent: 65, color: '#3b82f6' },
-                  { month: 'April 2026', hotel: 'Sea Pearl Beachfront Resort', nights: '4 Nights Ocean Villa', amount: 1420, percent: 95, color: '#10b981' },
-                  { month: 'May 2026', hotel: 'DuSai Tea Valley Spa Retreat', nights: '2 Nights Deluxe Cottage', amount: 680, percent: 45, color: '#f59e0b' },
-                  { month: 'June 2026 (Current)', hotel: 'The Westin VIP Presidential Suite', nights: '3 Nights Sanctuary', amount: 1140, percent: 78, color: '#8b5cf6' },
-                ].map((item, i) => (
+                {bookingsList.length > 0 ? bookingsList.slice(0, 4).map((item, i) => (
                   <div key={i} style={{ background: 'var(--surface-alt)', padding: '1.25rem', borderRadius: '14px', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                        <span style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>{item.month}</span>
-                        <span style={{ fontSize: '1.05rem', fontWeight: 900, color: item.color }}>${item.amount}</span>
+                        <span style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-main)' }}>{item.checkIn}</span>
+                        <span style={{ fontSize: '1.05rem', fontWeight: 900, color: '#10b981' }}>${item.amount?.toLocaleString()}</span>
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        🏨 {item.hotel}
+                        🏨 {item.hotelName}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                        ✨ {item.nights}
-                      </div>
-                    </div>
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-                        <span>Spend Quota</span>
-                        <span>{item.percent}%</span>
-                      </div>
-                      <div className="progress-track" style={{ height: '6px', background: 'var(--border)', borderRadius: '3px' }}>
-                        <div className="progress-fill" style={{ width: `${item.percent}%`, background: item.color, borderRadius: '3px' }}></div>
-                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{item.nights} • {item.roomType}</div>
                     </div>
                   </div>
-                ))}
+                )) : (
+                  <p style={{ color: 'var(--text-muted)', gridColumn: '1 / -1' }}>No historical bookings yet.</p>
+                )}
               </div>
             </div>
           </div>
@@ -1594,6 +1416,88 @@ const UserDashboard = () => {
             </div>
           </div>
         </aside>
+      )}
+
+      {/* POINTS REDEMPTION BOOKING MODAL */}
+      {selectedBookingPkg && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, 
+          background: 'rgba(15, 23, 42, 0.8)', backdropFilter: 'blur(4px)', 
+          zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center'
+        }}>
+          <div style={{
+            background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '16px',
+            width: '100%', maxWidth: '450px', padding: '2rem', boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+            position: 'relative'
+          }}>
+            <button 
+              onClick={() => setSelectedBookingPkg(null)}
+              style={{ position: 'absolute', top: '15px', right: '15px', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+            ><X size={24}/></button>
+
+            <h3 style={{ margin: '0 0 1rem', fontSize: '1.4rem', color: 'var(--text-main)' }}>Confirm Reservation</h3>
+            
+            <div style={{ background: 'var(--surface-alt)', padding: '1rem', borderRadius: '12px', marginBottom: '1.5rem' }}>
+              <div style={{ fontWeight: 800, fontSize: '1.1rem', marginBottom: '4px' }}>{selectedBookingPkg.title}</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{selectedBookingPkg.duration}</div>
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Base Price</span>
+                <span style={{ fontWeight: 600 }}>${selectedBookingPkg.price.toFixed(2)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ color: 'var(--text-muted)' }}>Reward Points Available</span>
+                <span style={{ fontWeight: 600, color: '#f59e0b' }}>{rewardPoints} pts</span>
+              </div>
+              
+              <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px', color: 'var(--text-main)' }}>
+                  Redeem Points (10 pts = $1 off)
+                </label>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <input 
+                    type="number" 
+                    min="0" 
+                    max={rewardPoints}
+                    value={pointsToRedeem}
+                    onChange={(e) => setPointsToRedeem(Math.min(rewardPoints, Math.max(0, Number(e.target.value))))}
+                    style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg)', color: 'var(--text-main)' }}
+                  />
+                  <button 
+                    onClick={() => setPointsToRedeem(rewardPoints)}
+                    style={{ padding: '0 15px', background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }}
+                  >Max</button>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'rgba(37, 99, 235, 0.1)', borderRadius: '12px', border: '1px solid rgba(37, 99, 235, 0.2)', marginBottom: '1.5rem' }}>
+              <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>Total Payable</span>
+              <div style={{ textAlign: 'right' }}>
+                {pointsToRedeem > 0 && (
+                  <div style={{ fontSize: '0.8rem', color: '#f59e0b', textDecoration: 'line-through', marginBottom: '2px' }}>
+                    ${selectedBookingPkg.price.toFixed(2)}
+                  </div>
+                )}
+                <span style={{ fontSize: '1.5rem', fontWeight: 900, color: '#2563eb' }}>
+                  ${Math.max(0, selectedBookingPkg.price - (pointsToRedeem / 10)).toFixed(2)}
+                </span>
+              </div>
+            </div>
+
+            <button 
+              style={{ width: '100%', padding: '12px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 12px rgba(37,99,235,0.3)' }}
+              onClick={() => {
+                showTemporaryNotice(`Success! Booked ${selectedBookingPkg.title} for $${Math.max(0, selectedBookingPkg.price - (pointsToRedeem / 10)).toFixed(2)}. Earned ${Math.floor(selectedBookingPkg.price)} points.`);
+                setSelectedBookingPkg(null);
+              }}
+            >
+              Confirm Reservation
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import HotelCard from '../components/HotelCard';
-import { fetchHotels } from '../services/api';
+import { useFetchHotelsQuery } from '../services/apiSlice';
 import { Filter, Search, RotateCcw, X, Star, Sparkles, Hotel as HotelIcon } from 'lucide-react';
 import './Hotels.css';
 
 const Hotels = () => {
   const [hotels, setHotels] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  
+  const { data: response, isLoading: loading, error: apiError } = useFetchHotelsQuery();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('destination') || searchParams.get('search') || '');
@@ -21,101 +21,25 @@ const Hotels = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    const dummyHotels = [
-      {
-        id: 1,
-        name: "Ocean View Resort",
-        city: "Cox's Bazar",
-        address: "Kolatoli Beach Road",
-        base_price: 150,
-        rating: 4.9,
-        description: "Experience the longest sea beach from your balcony with panoramic ocean views and luxury amenities.",
-        imageUrl: "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 2,
-        name: "Royal Tulip Sea Pearl Beach Resort",
-        city: "Cox's Bazar",
-        address: "Inani Beach",
-        base_price: 280,
-        rating: 5.0,
-        description: "A 5-star luxury beachfront resort featuring multiple swimming pools, water park, and world-class dining.",
-        imageUrl: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 3,
-        name: "The Grand Lotus",
-        city: "Dhaka",
-        address: "Gulshan 2, Dhaka",
-        base_price: 200,
-        rating: 4.8,
-        description: "A luxurious stay in the diplomatic heart of Dhaka with premium rooftop infinity pool and fitness center.",
-        imageUrl: "https://images.unsplash.com/photo-1517840901100-8179e982acb7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 4,
-        name: "Sylhet Tea Resort & Spa",
-        city: "Sylhet",
-        address: "Srimangal Road",
-        base_price: 170,
-        rating: 4.9,
-        description: "A peaceful green retreat surrounded by lush organic tea gardens, featuring spa treatments and guided nature hikes.",
-        imageUrl: "https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 5,
-        name: "Grand Plaza Hotel",
-        city: "New York",
-        address: "123 5th Ave, NYC",
-        base_price: 350,
-        rating: 4.8,
-        description: "A luxury hotel in the heart of NYC with stunning skyline views, concierge service, and premium amenities.",
-        imageUrl: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        id: 6,
-        name: "Miami Beach Paradise",
-        city: "Miami",
-        address: "456 Ocean Drive, Miami",
-        base_price: 420,
-        rating: 5.0,
-        description: "Relax by the turquoise ocean at this iconic beachfront resort with vibrant nightlife and private poolside cabanas.",
-        imageUrl: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+    if (response) {
+      const loaded = response.data || response || [];
+      if (Array.isArray(loaded) && loaded.length > 0) {
+        const processed = loaded.map(h => ({
+          ...h,
+          base_price: Number(h.base_price || h.price || 150),
+          rating: Number(h.rating || 4.5),
+          imageUrl: h.imageUrl || h.image || "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&w=800&q=80",
+          city: h.city || "Unknown City",
+          address: h.address || "Unknown Address",
+        }));
+        setHotels(processed);
+      } else {
+        setHotels([]);
       }
-    ];
-
-    const loadHotels = async () => {
-      try {
-        const response = await fetchHotels();
-        const loaded = response.data.data || response.data || [];
-        if (Array.isArray(loaded) && loaded.length > 0) {
-          // Normalize API hotels so price and rating filter reliably
-          const fallbackPrices = [150, 280, 200, 170, 350, 420, 190];
-          const fallbackRatings = [4.9, 5.0, 4.8, 4.9, 4.8, 5.0, 4.7];
-          const fallbackImages = dummyHotels.map(h => h.imageUrl);
-
-          const processed = loaded.map((h, idx) => ({
-            ...h,
-            base_price: Number(h.base_price || h.price || fallbackPrices[idx % fallbackPrices.length]),
-            rating: Number(h.rating || fallbackRatings[idx % fallbackRatings.length]),
-            imageUrl: h.imageUrl || fallbackImages[idx % fallbackImages.length],
-            city: h.city || "Cox's Bazar",
-            address: h.address || "Beach Road",
-          }));
-          setHotels(processed);
-        } else {
-          setHotels(dummyHotels);
-        }
-      } catch (err) {
-        console.error("Failed to fetch from API, using rich fallback data.", err);
-        setHotels(dummyHotels);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadHotels();
-  }, []);
+    } else if (!loading) {
+      setHotels([]);
+    }
+  }, [response, loading]);
 
   const handleRatingToggle = (star) => {
     setSelectedRatings(prev => 
