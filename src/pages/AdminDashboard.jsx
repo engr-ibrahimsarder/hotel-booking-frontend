@@ -405,10 +405,15 @@ const AdminDashboard = () => {
   const handleSaveRoom = async (e) => {
     e.preventDefault();
     const defaultHotelId = Number(newRoomForm.hotel_id) || (hotelsList.length > 0 ? (hotelsList[0].rawId || 1) : 1);
+    
+    // Attempt to match typed room type or just pick the first available room type for this hotel
+    const availableRoomTypes = roomTypesList.filter(rt => rt.hotel_id === defaultHotelId);
+    let matchedRoomTypeId = availableRoomTypes.length > 0 ? availableRoomTypes[0].id : 1;
+
     const payload = {
       hotel_id: defaultHotelId,
       room_number: newRoomForm.room_number || `R-${Math.floor(100 + Math.random() * 900)}`,
-      type: newRoomForm.type,
+      room_type_id: matchedRoomTypeId,
       base_price: Number(newRoomForm.price || newRoomForm.base_price || 250),
       status: newRoomForm.status.toLowerCase()
     };
@@ -417,38 +422,38 @@ const AdminDashboard = () => {
       // PUT Route (Update Room in Database)
       try {
         await updateRoom(editingRoomId, payload);
-        showToast(`Successfully updated room #${payload.room_number} in DB via PUT route!`);
+        showToast(`Successfully updated room #${payload.room_number} in DB!`);
+        setRoomsList(prev => prev.map(r => {
+          if (r.id === editingRoomId || r.rawId === editingRoomId) {
+            const hotelName = hotelsList.find(h => h.rawId === defaultHotelId || h.id === defaultHotelId)?.name || `Hotel #${defaultHotelId}`;
+            return {
+              ...r,
+              hotel_id: defaultHotelId,
+              room_number: payload.room_number,
+              title: newRoomForm.title || `${hotelName} - Room ${payload.room_number}`,
+              type: `${payload.type} • Premium`,
+              rawType: payload.type,
+              price: payload.base_price,
+              base_price: payload.base_price,
+              status: payload.status.charAt(0).toUpperCase() + payload.status.slice(1),
+              rawStatus: payload.status,
+              guests: newRoomForm.capacity,
+              img: newRoomForm.imageUrl || r.img
+            };
+          }
+          return r;
+        }));
+        setEditingRoomId(null);
+        setShowAddRoomModal(false);
       } catch (err) {
-        console.error('Error updating room on backend DB, updating in UI state', err);
-        showToast(`Updated room #${payload.room_number} in UI inventory!`);
+        console.error('Error updating room on backend DB', err);
+        showToast('Failed to update room', 'error');
       }
-      setRoomsList(prev => prev.map(r => {
-        if (r.id === editingRoomId || r.rawId === editingRoomId) {
-          const hotelName = hotelsList.find(h => h.rawId === defaultHotelId || h.id === defaultHotelId)?.name || `Hotel #${defaultHotelId}`;
-          return {
-            ...r,
-            hotel_id: defaultHotelId,
-            room_number: payload.room_number,
-            title: newRoomForm.title || `${hotelName} - Room ${payload.room_number}`,
-            type: `${payload.type} • Premium`,
-            rawType: payload.type,
-            price: payload.base_price,
-            base_price: payload.base_price,
-            status: payload.status.charAt(0).toUpperCase() + payload.status.slice(1),
-            rawStatus: payload.status,
-            guests: newRoomForm.capacity,
-            img: newRoomForm.imageUrl || r.img
-          };
-        }
-        return r;
-      }));
-      setEditingRoomId(null);
-      setShowAddRoomModal(false);
     } else {
       // POST Route (Create New Room in Database)
       try {
-        const res = await createRoom(payload);
-        const newId = res?.data?.roomId || Math.floor(100 + Math.random() * 900);
+        const res = await createRoom(defaultHotelId, payload);
+        const newId = res?.data?.roomId || res?.data?.data?.roomId || Math.floor(100 + Math.random() * 900);
         const hotelName = hotelsList.find(h => h.rawId === defaultHotelId || h.id === defaultHotelId)?.name || `Hotel #${defaultHotelId}`;
         const newEntry = {
           id: newId,
@@ -468,27 +473,10 @@ const AdminDashboard = () => {
         };
         setRoomsList(prev => [newEntry, ...prev]);
         setShowAddRoomModal(false);
-        showToast('Successfully created room via POST route to DB & inventory!');
+        showToast('Successfully created room via DB!');
       } catch (err) {
-        console.error('Error creating room on backend, saving to UI state', err);
-        const fallbackEntry = {
-          id: Math.floor(100 + Math.random() * 900),
-          hotel_id: defaultHotelId,
-          room_number: payload.room_number,
-          title: newRoomForm.title || `Room ${payload.room_number}`,
-          type: `${payload.type} • Premium`,
-          rawType: payload.type,
-          price: payload.base_price,
-          base_price: payload.base_price,
-          status: payload.status.charAt(0).toUpperCase() + payload.status.slice(1),
-          rawStatus: payload.status,
-          guests: newRoomForm.capacity,
-          beds: 'King Size Pavilion',
-          img: newRoomForm.imageUrl || 'https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-        };
-        setRoomsList(prev => [fallbackEntry, ...prev]);
-        setShowAddRoomModal(false);
-        showToast(`Successfully added room #${payload.room_number} to inventory!`);
+        console.error('Error creating room on backend', err);
+        showToast('Failed to create room', 'error');
       }
     }
   };
@@ -552,28 +540,28 @@ const AdminDashboard = () => {
     if (editingHotelId) {
       try {
         await updateHotel(editingHotelId, payload);
-        showToast(`Successfully updated hotel "${payload.name}" in DB via PUT route!`);
+        showToast(`Successfully updated hotel "${payload.name}" in DB!`);
+        setHotelsList(prev => prev.map(h => {
+          if (h.id === editingHotelId || h.rawId === editingHotelId) {
+            return {
+              ...h,
+              ...payload,
+              name: payload.name,
+              location: `${payload.address}, ${payload.city}`
+            };
+          }
+          return h;
+        }));
+        setEditingHotelId(null);
+        setShowAddHotelModal(false);
       } catch (err) {
-        console.error('Error updating hotel on backend DB, updating UI state', err);
-        showToast(`Updated hotel "${payload.name}" in UI network list!`);
+        console.error('Error updating hotel on backend DB', err);
+        showToast('Failed to update hotel', 'error');
       }
-      setHotelsList(prev => prev.map(h => {
-        if (h.id === editingHotelId || h.rawId === editingHotelId) {
-          return {
-            ...h,
-            ...payload,
-            name: payload.name,
-            location: `${payload.address}, ${payload.city}`
-          };
-        }
-        return h;
-      }));
-      setEditingHotelId(null);
-      setShowAddHotelModal(false);
     } else {
       try {
         const res = await createHotel(payload);
-        const newId = res?.data?.hotelId || Math.floor(10 + Math.random() * 90);
+        const newId = res?.data?.hotelId || res?.data?.data?.hotelId || Math.floor(10 + Math.random() * 90);
         const newEntry = {
           id: `HT-${String(newId).padStart(2, '0')}`,
           rawId: newId,
@@ -586,23 +574,10 @@ const AdminDashboard = () => {
         };
         setHotelsList(prev => [newEntry, ...prev]);
         setShowAddHotelModal(false);
-        showToast(`Successfully created hotel "${payload.name}" in DB via POST route!`);
+        showToast(`Successfully created hotel "${payload.name}" in DB!`);
       } catch (err) {
-        console.error('Error creating hotel on backend DB, saving to UI state', err);
-        const fallbackId = Math.floor(10 + Math.random() * 90);
-        const fallbackEntry = {
-          id: `HT-${String(fallbackId).padStart(2, '0')}`,
-          rawId: fallbackId,
-          ...payload,
-          location: `${payload.address}, ${payload.city}`,
-          rooms: 0,
-          occupancy: '0%',
-          rating: '5.0 ★',
-          revenue: '$0'
-        };
-        setHotelsList(prev => [fallbackEntry, ...prev]);
-        setShowAddHotelModal(false);
-        showToast(`Successfully added hotel "${payload.name}" to property list!`);
+        console.error('Error creating hotel on backend DB', err);
+        showToast('Failed to create hotel', 'error');
       }
     }
   };

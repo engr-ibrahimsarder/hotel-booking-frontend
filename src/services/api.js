@@ -115,7 +115,7 @@ export const updateBooking = (id, data) => API.put(`/bookings/${id}`, data);
 // ==========================================
 // 13. Missing Owner Dashboard Endpoints
 // ==========================================
-export const fetchHotelsByOwner = (ownerId) => API.get(`/owner/${ownerId}/hotels`);
+export const fetchHotelsByOwner = () => API.get('/hotels/owner/my-hotels');
 export const fetchRoomsByHotel = (hotelId) => API.get(`/hotels/${hotelId}/rooms`);
 export const fetchBookingsByHotel = (hotelId) => API.get(`/hotels/${hotelId}/bookings`);
 export const fetchStaffByHotel = (hotelId) => API.get(`/hotels/${hotelId}/staff`);

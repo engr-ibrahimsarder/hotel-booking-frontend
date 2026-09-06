@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { fetchUserBookings } from '../services/api';
+import { fetchMyBookings, getMyProfile, updateMyProfile } from '../services/api';
 import { User, Calendar, CreditCard, Settings } from 'lucide-react';
 import './Dashboard.css';
 
@@ -8,20 +8,7 @@ const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('bookings');
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [userInfo, setUserInfo] = useState(() => {
-    try {
-      const stored = localStorage.getItem('user_info');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        return {
-          name: parsed.name || 'Valued Guest',
-          email: parsed.email || 'guest@luxora.com',
-          phone: parsed.phone || '+1 (555) 019-2831'
-        };
-      }
-    } catch (e) {}
-    return { name: 'Valued Guest', email: 'guest@luxora.com', phone: '+1 (555) 019-2831' };
-  });
+  const [userInfo, setUserInfo] = useState({ name: '', email: '', phone: '' });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,18 +27,26 @@ const Dashboard = () => {
       console.log('Using default userId');
     }
 
-    const loadBookings = async () => {
+    const loadDashboardData = async () => {
       try {
-        const response = await fetchUserBookings(userId);
-        setBookings(response.data.data || response.data || []);
+        const profileRes = await getMyProfile();
+        const profileData = profileRes.data?.data || profileRes.data || {};
+        setUserInfo({
+          name: profileData.name || '',
+          email: profileData.email || '',
+          phone: profileData.phone || ''
+        });
+
+        const response = await fetchMyBookings();
+        setBookings(response.data?.data || response.data || []);
       } catch (err) {
-        console.error("Failed to fetch bookings", err);
+        console.error("Failed to fetch dashboard data", err);
       } finally {
         setLoading(false);
       }
     };
     
-    loadBookings();
+    loadDashboardData();
   }, [navigate]);
 
   return (
@@ -161,11 +156,16 @@ const Dashboard = () => {
                 <button 
                   type="button" 
                   className="btn btn-primary mt-4"
-                  onClick={() => {
-                    const current = JSON.parse(localStorage.getItem('user_info') || '{}');
-                    localStorage.setItem('user_info', JSON.stringify({ ...current, name: userInfo.name, email: userInfo.email, phone: userInfo.phone }));
-                    window.dispatchEvent(new Event('storage'));
-                    alert('Profile updated successfully!');
+                  onClick={async () => {
+                    try {
+                      await updateMyProfile({ name: userInfo.name, email: userInfo.email, phone: userInfo.phone });
+                      const current = JSON.parse(localStorage.getItem('user_info') || '{}');
+                      localStorage.setItem('user_info', JSON.stringify({ ...current, name: userInfo.name, email: userInfo.email, phone: userInfo.phone }));
+                      window.dispatchEvent(new Event('storage'));
+                      alert('Profile updated successfully!');
+                    } catch (err) {
+                      alert('Failed to update profile');
+                    }
                   }}
                 >
                   Save Changes

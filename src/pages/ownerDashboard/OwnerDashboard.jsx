@@ -30,11 +30,11 @@ const OwnerDashboard = () => {
 
         const loadHotels = async () => {
             try {
-                const ownerId = localStorage.getItem('user_id');
-                const res = await fetchHotelsByOwner(ownerId); 
-                setHotels(res.data);
-                if (res.data.length > 0) {
-                    setSelectedHotel(res.data[0].id);
+                const res = await fetchHotelsByOwner(); 
+                const hotelsData = res.data?.data || res.data || [];
+                setHotels(hotelsData);
+                if (hotelsData.length > 0) {
+                    setSelectedHotel(hotelsData[0].id);
                 }
             } catch (error) {
                 console.error("Failed to load hotels", error);
@@ -56,11 +56,11 @@ const OwnerDashboard = () => {
                     fetchCouponsByHotel(selectedHotel).catch(() => ({ data: [] }))
                 ]);
                 
-                setRooms(roomsRes.data || []);
-                setBookings(bookingsRes.data || []);
-                setStaff(staffRes.data || []);
-                setMedia(mediaRes.data || []);
-                setCoupons(couponsRes.data || []);
+                setRooms(roomsRes.data?.data || roomsRes.data || []);
+                setBookings(bookingsRes.data?.data || bookingsRes.data || []);
+                setStaff(staffRes.data?.data || staffRes.data || []);
+                setMedia(mediaRes.data?.data || mediaRes.data || []);
+                setCoupons(couponsRes.data?.data || couponsRes.data || []);
             } catch (error) {
                 console.error("Error loading hotel data", error);
             }
@@ -82,7 +82,7 @@ const OwnerDashboard = () => {
             await uploadMedia(formData);
             alert('Media uploaded successfully!');
             const mediaRes = await fetchHotelMedia(selectedHotel);
-            setMedia(mediaRes.data);
+            setMedia(mediaRes.data?.data || mediaRes.data || []);
         } catch (error) {
             console.error(error);
             alert('Upload failed');
@@ -130,6 +130,9 @@ const OwnerDashboard = () => {
                         <button className={`nav-item ${activeTab === 'media' ? 'active' : ''}`} onClick={() => handleTabChange('media')}>
                             <Image size={20}/> <span>Media Gallery</span>
                         </button>
+                        <button className={`nav-item ${activeTab === 'bookings' ? 'active' : ''}`} onClick={() => handleTabChange('bookings')}>
+                            <Calendar size={20}/> <span>Reservations</span>
+                        </button>
                         <button className={`nav-item ${activeTab === 'rooms' ? 'active' : ''}`} onClick={() => handleTabChange('rooms')}>
                             <Building size={20}/> <span>Rooms & Pricing</span>
                         </button>
@@ -139,9 +142,7 @@ const OwnerDashboard = () => {
                         <button className={`nav-item ${activeTab === 'coupons' ? 'active' : ''}`} onClick={() => handleTabChange('coupons')}>
                             <Tag size={20}/> <span>Coupons</span>
                         </button>
-                        <button className={`nav-item ${activeTab === 'subscription' ? 'active' : ''}`} onClick={() => handleTabChange('subscription')}>
-                            <DollarSign size={20}/> <span>Subscription</span>
-                        </button>
+
                     </nav>
                 </aside>
 
@@ -194,11 +195,50 @@ const OwnerDashboard = () => {
                             <div className="media-grid mt-4">
                                 {media.map(m => (
                                     <div key={m.id} className="media-card">
-                                        <img src={`https://hotel-booking-backend-nu-one.vercel.app${m.image_url}`} alt="Hotel" />
+                                        <img src={`http://localhost:5000${m.image_url}`} alt="Hotel" />
                                         <button className="delete-media-btn"><Trash2 size={16} /></button>
                                     </div>
                                 ))}
                                 {media.length === 0 && <p className="text-muted">No images uploaded yet.</p>}
+                            </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'bookings' && (
+                        <div className="tab-pane fade-in">
+                            <div className="pane-header">
+                                <h2>Hotel Reservations</h2>
+                            </div>
+                            <div className="table-responsive">
+                                <table className="elegant-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Booking ID</th>
+                                            <th>Room</th>
+                                            <th>Check-in</th>
+                                            <th>Check-out</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {bookings.map(b => (
+                                            <tr key={b.id}>
+                                                <td><strong>BLK-{b.id}</strong></td>
+                                                <td>Room {b.room_id}</td>
+                                                <td>{new Date(b.check_in_date).toLocaleDateString()}</td>
+                                                <td>{new Date(b.check_out_date).toLocaleDateString()}</td>
+                                                <td className="text-primary">${b.net_payable || b.total_price}</td>
+                                                <td>
+                                                    <span className={`status-badge ${b.booking_status === 'confirmed' ? 'success' : 'warning'}`}>
+                                                        {b.booking_status}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                                {bookings.length === 0 && <p className="text-muted mt-4">No reservations found.</p>}
                             </div>
                         </div>
                     )}
@@ -224,7 +264,7 @@ const OwnerDashboard = () => {
                                         {rooms.map(r => (
                                             <tr key={r.id}>
                                                 <td><strong>{r.room_number}</strong></td>
-                                                <td>{r.type}</td>
+                                                <td>{r.type || r.room_type_name || 'Standard'}</td>
                                                 <td className="text-primary">${r.base_price}</td>
                                                 <td>
                                                     <span className={`status-badge ${r.status === 'available' ? 'success' : 'warning'}`}>
@@ -291,21 +331,7 @@ const OwnerDashboard = () => {
                         </div>
                     )}
 
-                    {activeTab === 'subscription' && (
-                        <div className="tab-pane fade-in">
-                            <div className="pane-header">
-                                <h2>Subscription Plan</h2>
-                            </div>
-                            <div className="subscription-banner">
-                                <div className="sub-details">
-                                    <h3>Premium Partner Plan</h3>
-                                    <p>Unlimited Rooms • Priority Support • Global Reach</p>
-                                    <div className="expiry-date">Expires on: <strong>Dec 31, 2026</strong></div>
-                                </div>
-                                <button className="btn btn-glow">Renew / Upgrade</button>
-                            </div>
-                        </div>
-                    )}
+
                 </main>
             </div>
         </div>
